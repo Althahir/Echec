@@ -24,8 +24,6 @@ def create_empty_board(n_cells: int)->list[list[str]]:
         board.append(line)                      #on insere la ligne dans le plateau
     return(board)                               #on retourne le plateau complet
 
-
-
 def initial_position()->list[list[str]]:
     """Crée un plateau vide, y place les pièces dans la position de départ et renvoie ce plateau."""
     board=create_empty_board(BOARD_SIZE)        #on récupere un plateau vide
@@ -73,10 +71,10 @@ def is_on_board(row: int,col: int)->bool:
 
 if __name__=="__main__":
     print(board_to_string(initial_position()))
-    # print(square_to_indices("e2")) 
+    print(square_to_indices("e4")) 
     # print(square_to_indices("a8")) 
     # print(square_to_indices("h1")) 
     # print(indices_to_square(6,4))
     # print(indices_to_square(0,0))
     # print(indices_to_square(7,7))
-    print(is_on_board(8,3))
+    # print(is_on_board(8,3))
