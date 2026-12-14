@@ -1,6 +1,11 @@
 from board import board_to_string, square_to_indices, indices_to_square, create_empty_board, is_on_board, BOARD_SIZE
 from piece import is_enemy
 
+DIRECTION_TOWER=[(+1,0),(-1,0),(0,+1),(0,-1)]                        #on crée une liste qui indique toutes les directions possibles pour la tour(bas, haut, droite, gauche)
+DIRECTION_BISHOP=[(+1,-1),(-1,-1),(+1,+1),(-1,+1)]                   #on crée une liste qui indique toutes les directions possibles pour le fou(diagonale bas gauche, diag haut gauche, bas droite et diag haut droite)
+DIRECTION_QUEEN=DIRECTION_TOWER + DIRECTION_BISHOP                   #on créé la liste de direction de la dame (direction du fou + direction de la tour)
+
+
 def slide_move(board: list[list], case: str, direction: list)->list[str]:
     """FONCTION DE DEPLACEMENT = Fonction qui recoit le plateau, la case de depart et les directions et renvoie la liste des cases accessibles. 
     Utilisée pour déplacer la tour, la dame et le fou
@@ -26,18 +31,21 @@ def slide_move(board: list[list], case: str, direction: list)->list[str]:
 def move_tower(board: list[list], case: str)->list[str]:
     """MOUVEMENT DE LA TOUR :Recoit un plateau et une case de depart et les transmet à slide_move avec la liste 
     des directions possibles et renvoie la liste des cases accessibles pour la tour"""
-    direction=[(+1,0),(-1,0),(0,+1),(0,-1)]                        #on crée une liste qui indique toutes les directions possibles pour la tour(bas, haut, droite, gauche)
-    return slide_move(board, case, direction)                      #transmet le plateau, la case de depart et la liste des directions à slide_move
+    return slide_move(board, case, DIRECTION_TOWER)                      #transmet le plateau, la case de depart et la liste des directions à slide_move
 
 def move_bishop(board: list[list], case: str)->list[str]:
     """MOUVEMENT DU FOU :Recoit un plateau et une case de depart et les transmet à slide_move avec la liste 
     des directions possibles et renvoie la liste des cases accessibles pour le fou"""
-    direction=[(+1,-1),(-1,-1),(+1,+1),(-1,+1)]                    #on crée une liste qui indique toutes les directions possibles pour le fou(diagonale diag bas gauche, diag haut gauche, bas droite et diag haut droite)
-    return slide_move(board, case, direction)                      #transmet le plateau, la case de depart et la liste des directions à slide_move
+    return slide_move(board, case, DIRECTION_BISHOP)                      #transmet le plateau, la case de depart et la liste des directions à slide_move
+
+def move_queen(board: list[list], case: str)->list[str]:
+    """MOUVEMENT DE LA DAME :Recoit un plateau et une case de depart et les transmet à slide_move avec la liste 
+    des directions possibles et renvoie la liste des cases accessibles pour la dame"""
+    return slide_move(board, case, DIRECTION_QUEEN)                      #transmet le plateau, la case de depart et la liste des directions à slide_move
 
 if __name__ == "__main__":
     board=create_empty_board(BOARD_SIZE)
-    board[4][3]="F"
+    board[4][3]="D"
     board[6][1]="P"
     print(board_to_string(board))
-    print(move_bishop(board,"d4"))
+    print(move_queen(board,"d4"))

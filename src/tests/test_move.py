@@ -1,6 +1,6 @@
 import unittest
 from board import create_empty_board, initial_position, BOARD_SIZE
-from move import move_tower, move_bishop
+from move import move_tower, move_bishop, move_queen
 
 class TestMove(unittest.TestCase):
     def setUp(self):
@@ -57,3 +57,4 @@ class TestMove(unittest.TestCase):
         (bloqué par les pions de ses diagonales)"""
         self.board=initial_position()
         self.assertEqual(move_bishop(self.board, "c1"),[])
+
