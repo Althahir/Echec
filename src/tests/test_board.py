@@ -27,7 +27,9 @@ class TestBoard(unittest.TestCase):
         self.assertEqual(board[4][4],".")   #e4 doit contenir une case vide
 
     def test_board_to_string(self):
-        """Verifie que le plateau contient la ligne de lettres, contient le numero de ligne '8 ' (la rangée du haut) et contient le symbole du roi (\u2654)"""
+        """Verifie que le plateau contient la ligne de lettres, contient le numero de 
+        ligne '8 ' (la rangée du haut) et contient le symbole du roi (\u2654)
+        """
         test=board_to_string(initial_position())
         self.assertIn("  a b c d e f g h",test)
         self.assertIn("8 ",test)

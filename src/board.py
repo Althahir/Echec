@@ -70,8 +70,14 @@ def is_on_board(row: int,col: int)->bool:
 
 
 if __name__=="__main__":
-    print(board_to_string(initial_position()))
-    print(square_to_indices("e4")) 
+    board=create_empty_board(BOARD_SIZE)
+    # print(square_to_indices("f4"))
+    board[4][3]="T"
+    board[2][3]="P"
+    board[4][5]="p"
+    print(board_to_string(board))
+    # print(board_to_string(initial_position(board)))
+    # print(square_to_indices("e4")) 
     # print(square_to_indices("a8")) 
     # print(square_to_indices("h1")) 
     # print(indices_to_square(6,4))
