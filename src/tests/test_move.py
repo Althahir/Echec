@@ -1,6 +1,6 @@
 import unittest
 from board import create_empty_board, initial_position, BOARD_SIZE
-from move import move_tower
+from move import move_tower, move_bishop
 
 class TestMove(unittest.TestCase):
     def setUp(self):
@@ -31,3 +31,29 @@ class TestMove(unittest.TestCase):
         (bloqué par le cavalier a coté et le pion devant)"""
         self.board=initial_position()
         self.assertEqual(move_tower(self.board, "a1"),[])
+
+    def test_move_bishop_meet_enemy(self):
+        """Vérifie que la liste des déplacements du fou contient toutes les directions correctes jusqu'au bord du plateau
+        (si il rencontre un ennemi il interrompt son deplacement dans cette direction a la case de l'ennemi)"""
+        self.board[4][3]="F"
+        self.board[6][1]="p"
+        self.assertCountEqual(move_bishop(self.board, "d4"), ['c3', 'b2', 'c5', 'b6', 'a7', 'e3', 'f2', 'g1', 'e5', 'f6', 'g7', 'h8'])
+
+    def test_move_bishop_meet_friend(self):
+        """Vérifie que la liste des déplacements du fou contient toutes les directions correctes jusqu'au bord du plateau
+        (si il rencontre un ami il interrompt son deplacement dans cette direction avant la case de l'ami)"""
+        self.board[4][3]="F"
+        self.board[6][1]="P"
+        self.assertCountEqual(move_bishop(self.board, "d4"), ['c3', 'c5', 'b6', 'a7', 'e3', 'f2', 'g1', 'e5', 'f6', 'g7', 'h8'])
+
+    def test_move_bishop_board_empty(self):
+        """Vérifie que la liste des déplacements du fou contient toutes les directions correctes jusqu'au bord du plateau
+        (sur un plateau vide, sans autre pièce)"""
+        self.board[4][3]="F"
+        self.assertCountEqual(move_bishop(self.board, "d4"), ['c3', 'b2', 'a1', 'c5', 'b6', 'a7', 'e3', 'f2', 'g1', 'e5','f6', 'g7', 'h8'])
+
+    def test_move_bishop_initial_position(self):
+        """Vérifie que la position initiale du plateau empeche le fou de se déplacer
+        (bloqué par les pions de ses diagonales)"""
+        self.board=initial_position()
+        self.assertEqual(move_bishop(self.board, "c1"),[])
