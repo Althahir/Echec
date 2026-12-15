@@ -45,7 +45,7 @@ def move_queen(board: list[list], case: str)->list[str]:
 
 if __name__ == "__main__":
     board=create_empty_board(BOARD_SIZE)
-    board[4][3]="D"
-    board[6][1]="P"
+    board[0][0]="D"
+    board[0][5]="P"
     print(board_to_string(board))
-    print(move_queen(board,"d4"))
+    print(move_queen(board,"a8"))

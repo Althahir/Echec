@@ -58,3 +58,30 @@ class TestMove(unittest.TestCase):
         self.board=initial_position()
         self.assertEqual(move_bishop(self.board, "c1"),[])
 
+    def test_move_queen_meet_enemy(self):
+        """Vérifie que la liste des déplacements de la dame contient toutes les directions correctes jusqu'au bord du plateau
+        (si elle rencontre un ennemi elle interrompt son deplacement dans cette direction à la case de l'ennemi)"""
+        self.board[0][0]="D"
+        self.board[0][5]="p"
+        self.assertCountEqual(move_queen(self.board, "a8"),['a7','a6', 'a5', 'a4', 'a3', 'a2','a1','b7', 'c6', 'd5', 'e4', 'f3', 'g2', 'h1', 'b8', 'c8', 'd8', 'e8', 'f8'])
+
+    def test_move_queen_meet_friend(self):
+        """Vérifie que la liste des déplacements de la dame contient toutes les directions correctes jusqu'au bord du plateau
+        (si elle rencontre un ami elle interrompt son deplacement dans cette direction à la case avant la case de l'ami)"""
+        self.board[0][0]="D"
+        self.board[0][5]="P"
+        self.assertCountEqual(move_queen(self.board, "a8"),['a7','a6', 'a5', 'a4', 'a3', 'a2','a1','b7', 'c6', 'd5', 'e4', 'f3', 'g2', 'h1', 'b8', 'c8', 'd8', 'e8'])
+
+    def test_move_queen_board_empty(self):
+        """Vérifie que la liste des déplacements de la dame contient toutes les directions correctes jusqu'au bord du plateau
+        (sur un plateau vide, sans autre pièce)"""
+        self.board[0][0]="D"
+        self.assertCountEqual(move_queen(self.board, "a8"),['a7','a6', 'a5', 'a4', 'a3', 'a2','a1','b7', 'c6', 'd5', 'e4', 'f3', 'g2', 'h1', 'b8', 'c8', 'd8', 'e8', 'f8', 'g8', 'h8'])
+
+    def test_move_queen_initial_position(self):
+        """Vérifie que la position initiale du plateau empeche la dame de se deplacer
+        (bloquée par le roi et le fou sur les cotés et les pions devant et sur les diagonales)"""
+        self.board=initial_position()
+        self.assertEqual(move_queen(self.board, "d8"),[])
+
+

@@ -75,8 +75,8 @@ if __name__=="__main__":
     board[4][3]="T"
     board[2][3]="P"
     board[4][5]="p"
-    print(board_to_string(board))
-    # print(board_to_string(initial_position(board)))
+    # print(board_to_string(board))
+    print(board_to_string(initial_position()))
     # print(square_to_indices("e4")) 
     # print(square_to_indices("a8")) 
     # print(square_to_indices("h1")) 
