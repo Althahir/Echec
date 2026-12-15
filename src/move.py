@@ -7,7 +7,7 @@ DIRECTION_QUEEN=DIRECTION_TOWER + DIRECTION_BISHOP                   #on créé 
 
 
 def slide_move(board: list[list], case: str, direction: list)->list[str]:
-    """FONCTION DE DEPLACEMENT = Fonction qui recoit le plateau, la case de depart et les directions et renvoie la liste des cases accessibles. 
+    """FONCTION DE DEPLACEMENT DE LIGNES ENTTIERES = Fonction qui recoit le plateau, la case de depart et les directions et renvoie la liste des cases accessibles. 
     Utilisée pour déplacer la tour, la dame et le fou
     """
     cell=square_to_indices(case)                                                    #on transforme la case de la pièce en indices (ex: "d4" -> (4, 3)) 
@@ -28,6 +28,21 @@ def slide_move(board: list[list], case: str, direction: list)->list[str]:
                     break                                                           #on interrompt la boucle dans cette direction
     return possibility_list                                                         #on retourne la liste des cases accessibles
 
+
+def step_move(board: list[list], case: str, direction: list)-> list[str]:
+    """FONCTION DE DEPLACEMENT DE CASES VOISINES = Fonction qui recoit le plateau, la case de depart et les directions et renvoie la liste des cases accessibles. 
+    Utilisée pour déplacer le roi et le cavalier
+    """
+    cell=square_to_indices(case)                                                                                        #on transforme la case de la pièce en indices (ex: "d4" -> (4, 3)) 
+    possibility_list=[]                                                                                                 #on crée une liste qui contiendra les cases accessibles
+    for a in direction:                                                                                                 #pour chaque direction
+        next_row=cell[0]+a[0]                                                                                           #on definit quelle sera la ligne de la cellule de destination
+        next_col=cell[1]+a[1]                                                                                           #on definit quelle sera la colonne de la cellule de destination
+        if is_on_board(next_row, next_col):                                                                             #si la cellule definie est sur le plateau
+            if (board[next_row][next_col]==".") or is_enemy(board[cell[0]][cell[1]], board[next_row][next_col]):        #si la cellule de destination est vide ou contient un ennemi
+                possibility_list.append(indices_to_square(next_row,next_col))                                           #on ajoute la nouvelle cellule a la liste des cases accessibles
+    return possibility_list                                                                                             #on retourne la liste de destination
+            
 def move_tower(board: list[list], case: str)->list[str]:
     """MOUVEMENT DE LA TOUR :Recoit un plateau et une case de depart et les transmet à slide_move avec la liste 
     des directions possibles et renvoie la liste des cases accessibles pour la tour"""
@@ -42,6 +57,8 @@ def move_queen(board: list[list], case: str)->list[str]:
     """MOUVEMENT DE LA DAME :Recoit un plateau et une case de depart et les transmet à slide_move avec la liste 
     des directions possibles et renvoie la liste des cases accessibles pour la dame"""
     return slide_move(board, case, DIRECTION_QUEEN)                      #transmet le plateau, la case de depart et la liste des directions à slide_move
+
+
 
 if __name__ == "__main__":
     board=create_empty_board(BOARD_SIZE)
