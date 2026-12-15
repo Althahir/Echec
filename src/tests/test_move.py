@@ -1,6 +1,6 @@
 import unittest
 from board import create_empty_board, initial_position, BOARD_SIZE
-from move import move_rook, move_bishop, move_queen, move_king, move_knight
+from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn
 
 class TestMove(unittest.TestCase):
     def setUp(self):
@@ -147,6 +147,48 @@ class TestMove(unittest.TestCase):
         self.board=initial_position()
         self.assertCountEqual(move_knight(self.board, "g8"), ['f6', 'h6'])
 
+    def test_move_pawn_initial_row(self):
+        """Vérifie que la liste des deplacements du pion qui est sur la ligne de depart comprend bien les 2 cases devant lui"""
+        self.board[1][0]="p"
+        self.assertCountEqual(move_pawn(self.board, "a7"), ['a5', 'a6'])
 
+    def test_move_pawn_other_row(self):
+        """Vérifie que la liste des deplacements du pion qui n'est pas sur la ligne de depart ne comprend que la case devant lui"""
+        self.board[2][0]="p"
+        self.assertEqual(move_pawn(self.board, "a6"), ['a5'])
 
+    def test_move_pawn_enemy_in_front(self):
+        """Vérifie que la liste de deplacements du pion qui a un ennemi face à lui ne retourne aucune case disponible"""
+        self.board[1][0]="p"
+        self.board[2][0]="P"
+        self.assertEqual(move_pawn(self.board, "a7"), [])
 
+    def test_move_pawn_eat_enemy(self):
+        """Vérifie que la liste des deplacements du pion qui n'a personne devant et un ennemi dans une des cases en diagonale face à lui retourne 2 cases accessibles"""
+        self.board[2][0]="p"
+        self.board[3][1]="P"
+        self.assertCountEqual(move_pawn(self.board, "a6"), ['a5', 'b5'])
+
+    def test_move_pawn_dont_eat_friend(self):
+        """Vérifie que la liste des deplacements du pion qui a un ami dans une des cases en diagonale face a lui ne retourne que la case avant"""
+        self.board[2][0]="p"
+        self.board[3][1]="p"
+        self.assertCountEqual(move_pawn(self.board, "a6"), ['a5'])
+
+    def test_move_pawn_edge(self):
+        """Vérifie que la liste de deplacements d'un pion arrivé contre la ligne adverse ne renvoie rien"""
+        self.board[0][0]="P"
+        self.assertEqual(move_pawn(self.board, "a8"), [])
+
+    def test_move_pawn_double_step_blocked(self):
+        """Vérifie que la liste des deplacements d'un pion qui est sur sa ligne de depart et a un autre pion/pièce 2 cases devant lui ne renvoie que la case devant lui"""
+        self.board[6][0]="P"
+        self.board[4][0]="C"
+        self.assertEqual(move_pawn(self.board, "a2"), ['a3'])
+
+    def test_move_pawn_no_capture_across_board_edge(self):
+        """Vérifie qu'un pion en colonne a ne peut pas prendre une pièce ennemie en colonne h
+        (sans is_on_board, l'indice de colonne -1 ferait lire la dernière case de la ligne par Python)"""
+        self.board[6][0]="P"
+        self.board[5][7]="p"
+        self.assertCountEqual(move_pawn(self.board, "a2"), ['a3', 'a4'])

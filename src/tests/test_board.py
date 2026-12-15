@@ -5,9 +5,9 @@ class TestBoard(unittest.TestCase):
         """Verifie que la fonction renvoie bien 8 lignes de 8 cases chacune"""
         board=create_empty_board(BOARD_SIZE)
         lines=len(board)
-        case=len(board[0])
+        columns=len(board[0])
         self.assertEqual(lines,BOARD_SIZE)
-        self.assertEqual(case,BOARD_SIZE)
+        self.assertEqual(columns,BOARD_SIZE)
 
     def test_piece_position_changes_only_one_square(self):
         """Verifie qu'une pièce posée sur une case n'apparait pas sur une autre"""
@@ -53,3 +53,5 @@ class TestBoard(unittest.TestCase):
         self.assertTrue(is_on_board(7,7))
         self.assertFalse(is_on_board(8,3))
         self.assertFalse(is_on_board(3,-1))
+
+    

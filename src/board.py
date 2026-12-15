@@ -44,8 +44,8 @@ def board_to_string(board: list[list[str]])->str:
     number=BOARD_SIZE                           #compteur crée a partir de la variable BOARD_SIZE qui est le numero de la rangée
     for row in board:                           #Pour chaque ligne du plateau
         symbol=[]                               #On prepare une liste symbol vide
-        for case in row:                        #Pour chaque case de la ligne
-            symbol.append(SYMBOLS[case])        #on ajoute a la liste 'symbol' le sybole qui lui correspond
+        for letter in row:                      #Pour chaque case de la ligne
+            symbol.append(SYMBOLS[letter])      #on ajoute a la liste 'symbol' le sybole qui lui correspond
         text=" ".join(symbol)                   #on crée une variable 'text' qui sera le texte affiché
         lines.append(f"{number} {text}")        #on ajoute a la liste 'lines' le numero de ligne puis le texte
         number-=1                               #on enleve 1 au compteur pour la rangée suivante
