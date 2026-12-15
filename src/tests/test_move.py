@@ -1,40 +1,40 @@
 import unittest
 from board import create_empty_board, initial_position, BOARD_SIZE
-from move import move_tower, move_bishop, move_queen
+from move import move_rook, move_bishop, move_queen, move_king, move_knight
 
 class TestMove(unittest.TestCase):
     def setUp(self):
         self.board=create_empty_board(BOARD_SIZE)
 
-    def test_move_tower_meet_enemy(self):
+    def test_move_rook_meet_enemy(self):
         """Vérifie que la liste des déplacements de la tour contient toutes les directions correctes jusqu'au bord du plateau
         (si elle rencontre un ennemi elle interrompt son deplacement dans cette direction a la case de l'ennemi)"""
         self.board[4][3]="T"
         self.board[6][3]="p"
-        self.assertCountEqual(move_tower(self.board, "d4"), ['d3', 'd2', 'd5', 'd6', 'd7', 'd8', 'e4', 'f4', 'g4', 'h4', 'c4', 'b4', 'a4'])
+        self.assertCountEqual(move_rook(self.board, "d4"), ['d3', 'd2', 'd5', 'd6', 'd7', 'd8', 'e4', 'f4', 'g4', 'h4', 'c4', 'b4', 'a4'])
 
-    def test_move_tower_meet_friend(self):
+    def test_move_rook_meet_friend(self):
         """Vérifie que la liste des déplacements de la tour contient toutes les directions correctes jusqu'au bord du plateau
         (si elle rencontre un ami elle interrompt son deplacement dans cette direction avant la case de l'ami)"""
         self.board[4][3]="T"
         self.board[6][3]="P"
-        self.assertCountEqual(move_tower(self.board, "d4"), ['d3', 'd5', 'd6', 'd7', 'd8', 'e4', 'f4', 'g4', 'h4', 'c4','b4','a4'])
+        self.assertCountEqual(move_rook(self.board, "d4"), ['d3', 'd5', 'd6', 'd7', 'd8', 'e4', 'f4', 'g4', 'h4', 'c4','b4','a4'])
 
-    def test_move_tower_board_empty(self):
+    def test_move_rook_board_empty(self):
         """Vérifie que la liste des déplacements de la tour contient toutes les directions correctes jusqu'au bord du plateau
         (sur un plateau vide, sans autre pièce)"""
         self.board[4][3]="T"
-        self.assertCountEqual(move_tower(self.board, "d4"), ['d3', 'd2', 'd1', 'd5', 'd6', 'd7', 'd8', 'e4', 'f4', 'g4', 'h4', 'c4', 'b4', 'a4'])
+        self.assertCountEqual(move_rook(self.board, "d4"), ['d3', 'd2', 'd1', 'd5', 'd6', 'd7', 'd8', 'e4', 'f4', 'g4', 'h4', 'c4', 'b4', 'a4'])
 
-    def test_move_tower_initial_position(self):
+    def test_move_rook_initial_position(self):
         """Vérifie que la position initiale du plateau empeche la tour de se déplacer
         (bloqué par le cavalier a coté et le pion devant)"""
         self.board=initial_position()
-        self.assertEqual(move_tower(self.board, "a1"),[])
+        self.assertEqual(move_rook(self.board, "a1"),[])
 
     def test_move_bishop_meet_enemy(self):
         """Vérifie que la liste des déplacements du fou contient toutes les directions correctes jusqu'au bord du plateau
-        (si il rencontre un ennemi il interrompt son deplacement dans cette direction a la case de l'ennemi)"""
+        (s'il rencontre un ennemi il interrompt son deplacement dans cette direction a la case de l'ennemi)"""
         self.board[4][3]="F"
         self.board[6][1]="p"
         self.assertCountEqual(move_bishop(self.board, "d4"), ['c3', 'b2', 'c5', 'b6', 'a7', 'e3', 'f2', 'g1', 'e5', 'f6', 'g7', 'h8'])
@@ -76,12 +76,77 @@ class TestMove(unittest.TestCase):
         """Vérifie que la liste des déplacements de la dame contient toutes les directions correctes jusqu'au bord du plateau
         (sur un plateau vide, sans autre pièce)"""
         self.board[0][0]="D"
-        self.assertCountEqual(move_queen(self.board, "a8"),['a7','a6', 'a5', 'a4', 'a3', 'a2','a1','b7', 'c6', 'd5', 'e4', 'f3', 'g2', 'h1', 'b8', 'c8', 'd8', 'e8', 'f8', 'g8', 'h8'])
+        self.assertCountEqual(move_queen(self.board, "a8"),['a7', 'a6', 'a5', 'a4', 'a3', 'a2', 'a1', 'b7', 'c6', 'd5', 'e4', 'f3', 'g2', 'h1', 'b8', 'c8', 'd8', 'e8', 'f8', 'g8', 'h8'])
 
     def test_move_queen_initial_position(self):
         """Vérifie que la position initiale du plateau empeche la dame de se deplacer
         (bloquée par le roi et le fou sur les cotés et les pions devant et sur les diagonales)"""
         self.board=initial_position()
         self.assertEqual(move_queen(self.board, "d8"),[])
+
+    def test_move_king_meet_enemy(self):
+        """Vérifie que la liste des déplacements du roi contient toutes les directions 
+        (si il rencontre un ennemi, la case de l'ennemi est bien comprise dans la liste)"""
+        self.board[4][4]="R"
+        self.board[4][5]="p"
+        self.assertCountEqual(move_king(self.board, "e4"),['d5', 'e5', 'f5', 'd4', 'f4', 'd3', 'e3', 'f3'])
+
+    def test_move_king_meet_friend(self):
+        """Vérifie que la liste des déplacements du roi contient toutes les directions
+        (sauf si un ami est sur une case adjacente)"""
+        self.board[4][4]="R"
+        self.board[4][5]="P"
+        self.assertCountEqual(move_king(self.board, "e4"),['d5', 'e5', 'f5', 'd4', 'd3', 'e3', 'f3'])
+
+    def test_move_king_board_empty_king_in_corner(self):
+        """Vérifie que la liste des déplacements du roi placé dans un coin ne prend pas en compte les cases hors plateau"""
+        self.board[0][0]="R"
+        self.assertCountEqual(move_king(self.board, "a8"),['b8', 'a7', 'b7'])
+
+    def test_move_king_initial_position(self):
+        """Vérifie que la position initiale du plateau empeche le roi de se déplacer
+        (bloqué par la dame et le fou sur les cotés et les pions sur les cases de devant)"""
+        self.board=initial_position()
+        self.assertEqual(move_king(self.board, "e1"),[])
+
+    def test_move_knight_meet_enemy(self):
+        """Vérifie que la liste des déplacements du cavalier contient toutes les cases correctes
+        (s'il rencontre un ennemi, la case de l'ennemi est bien comprise dans la liste)"""
+        self.board[4][4]="C"
+        self.board[6][5]="p"
+        self.assertCountEqual(move_knight(self.board, "e4"),['f2', 'd2', 'g3', 'c3', 'c5', 'g5', 'd6', 'f6'])
+
+    def test_move_knight_meet_friend(self):
+        """Vérifie que la liste des déplacements du cavalier contient toutes les cases correctes
+        (s'il rencontre un ami, la case de l'ami n'est pas prise en compte dans la liste)"""
+        self.board[4][4]="C"
+        self.board[6][5]="P"
+        self.assertCountEqual(move_knight(self.board, "e4"),['d2', 'g3', 'c3', 'c5', 'g5', 'd6', 'f6'])
+
+    def test_move_knight_jumps_over_pieces(self):
+        """Vérifie que la liste des cases d'arrivée du cavalier contient toutes les cases
+        (si un pion ou une pièce est sur des cases adjacentes, il n'est pas bloqué)"""
+        self.board[4][4]="C"
+        self.board[4][5]="p"
+        self.board[5][5]="p"
+        self.board[5][4]="p"
+        self.board[5][3]="p"
+        self.board[4][3]="p"
+        self.board[3][3]="p"
+        self.board[3][4]="p"
+        self.board[3][5]="p"
+        self.assertCountEqual(move_knight(self.board, "e4"),['f2', 'd2', 'g3', 'c3', 'c5', 'g5', 'd6', 'f6'])
+
+    def test_move_knight_board_empty_knight_in_corner(self):
+        """Vérifie que la liste des déplacements du cavalier placé dans un coin ne prend pas en compte les cases hors plateau"""
+        self.board[0][0]="C"
+        self.assertCountEqual(move_knight(self.board, "a8"), ['c7', 'b6'])
+
+    def test_move_knight_initial_position(self):
+        """Vérifie que la position initiale du plateau n'empeche pas le cavalier de se déplacer (peut sauter par dessus les pions)"""
+        self.board=initial_position()
+        self.assertCountEqual(move_knight(self.board, "g8"), ['f6', 'h6'])
+
+
 
 
