@@ -1,6 +1,6 @@
 import unittest
 from board import create_empty_board, initial_position, BOARD_SIZE
-from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn, get_possible_moves, is_valid_move
+from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn, get_possible_moves, is_valid_move, make_move
 from piece import BLACK, WHITE
 
 class TestMove(unittest.TestCase):
@@ -308,3 +308,28 @@ class TestMove(unittest.TestCase):
         """Vérifie que le joueur qui a la couleur noire attribuée peut jouer une pièce noire"""
         board=initial_position()
         self.assertTrue(is_valid_move(board, "b8", "c6", BLACK))
+
+    def test_make_move_no_capture(self):
+        """COUP SANS PRISE :
+        Vérifie que :
+        - make_move renvoie le contenu de la case de destination avant le coup (case vide)
+        - le contenu de la case d'origine est bien vide apres coup (contient '.')
+        - le contenu de la case d'arrivée contient bien le pion joué
+        """
+        board=initial_position()
+        self.assertEqual(make_move(board, "a7", "a6"), ".")
+        self.assertEqual(board[1][0],".")
+        self.assertEqual(board[2][0],"p")
+
+    def test_make_move_capture(self):
+        """COUP AVEC PRISE :
+        Vérifie que :
+        - make_move renvoie le contenu de la case de destination avant le coup (case contenant un cavalier ennemi)
+        - le contenu de la case d'origine est bien vide apres coup (contient '.')
+        - le contenu de la case d'arrivée contient bien le pion joué
+        """
+        self.board[2][5]="p"
+        self.board[3][4]="C"
+        self.assertEqual(make_move(self.board, "f6", "e5"), "C")
+        self.assertEqual(self.board[2][5],".")
+        self.assertEqual(self.board[3][4],"p")

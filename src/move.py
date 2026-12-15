@@ -1,4 +1,4 @@
-from board import board_to_string, square_to_indices, indices_to_square, create_empty_board, is_on_board, BOARD_SIZE
+from board import board_to_string, square_to_indices, indices_to_square, create_empty_board, is_on_board, initial_position, BOARD_SIZE
 from piece import is_enemy, get_color
 
 DIRECTION_ROOK=[(+1,0),(-1,0),(0,+1),(0,-1)]                                       #on crée une liste qui indique toutes les directions possibles pour la tour(bas, haut, droite, gauche)
@@ -112,6 +112,20 @@ def is_valid_move(board: list[list[str]], start: str, end: str, color_player: st
         return False                                      #retourne False
     return end in get_possible_moves(board, start)        #renvoie True si la case d'arrivée fait partie des coups possibles, sinon False
                                                                                
+def make_move(board: list[list[str]], start: str, end: str)->str :
+    """
+    Reçoit le plateau, la case jouée, la case de destination. Place le pion/piece jouée sur la case de destination 
+    et renvoie le contenu de la case de destination avant le coup pour pouvoir l'annuler si besoin
+    """
+    ind_start=square_to_indices(start)                                     #on transforme la case d'origine en indices (ex: "d4" -> (4,3))
+    ind_end=square_to_indices(end)                                         #on transforme la case de destination en indices (ex: "d5" -> (3,3))
+    old_end=board[ind_end[0]][ind_end[1]]                                  #on garde l'information du contenu de la case de destination avant le coup pour pouvoir annuler le coup si besoin
+    board[ind_end[0]][ind_end[1]]=board[ind_start[0]][ind_start[1]]        #on met le contenu de la case jouée sur la case de destination
+    board[ind_start[0]][ind_start[1]]="."                                  #vider la case jouée
+    return old_end                                                         #on retourne le contenu de la case de destination avant le coup pour annuler si besoin
+
+    
+
 
 def move_rook(board: list[list], square: str)->list[str]:
     """
@@ -151,8 +165,10 @@ def move_knight(board: list[list], square: str)->list[str]:
 
 if __name__ == "__main__":
     board=create_empty_board(BOARD_SIZE)
-    board[4][5]="p"
-    # board[3][0]="C"
+    # board=initial_position()
+    board[2][5]="p"
+    board[3][4]="C"
     print(board_to_string(board))
-    print(move_pawn(board,"a1"))
+    # print(move_pawn(board,"a1"))
     # get_possible_moves(board, "a1")
+    # print(make_move(board, "a7", "a6"))
