@@ -1,6 +1,6 @@
 import unittest
 from board import create_empty_board, initial_position, BOARD_SIZE
-from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn
+from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn, get_possible_moves
 
 class TestMove(unittest.TestCase):
     def setUp(self):
@@ -192,3 +192,47 @@ class TestMove(unittest.TestCase):
         self.board[6][0]="P"
         self.board[5][7]="p"
         self.assertCountEqual(move_pawn(self.board, "a2"), ['a3', 'a4'])
+
+    def test_get_possible_moves_empty(self):
+        """Vérifie que get_possible_moves renvoie une liste vide si la case qu'il regarde contient un '.'"""
+        self.assertEqual(get_possible_moves(self.board, "a1"),[])
+
+    def test_get_possible_moves_lower(self):
+        """Vérifie qu'une lettre minuscule (pion/pièce noire) est comprise par get_possible_moves"""
+        self.board[4][5]="p"
+        self.assertEqual(get_possible_moves(self.board, "f4"),move_pawn(self.board, "f4"))
+
+    def test_get_possible_moves_rook(self):
+        """Vérifie que get_possible_moves renvoie les memes cases que la fonction move_rook pour une tour"""
+        self.board[4][5]="t"
+        self.assertEqual(get_possible_moves(self.board, "f4"),move_rook(self.board, "f4"))
+
+    def test_get_possible_moves_knight(self):
+        """Vérifie que get_possible_moves renvoie les memes cases que la fonction move_knight pour un cavalier"""
+        self.board[4][5]="C"
+        self.assertEqual(get_possible_moves(self.board, "f4"),move_knight(self.board, "f4"))
+
+    def test_get_possible_moves_bishop(self):
+        """Vérifie que get_possible_moves renvoie les memes cases que la fonction move_bishop pour un fou"""
+        self.board[4][5]="F"
+        self.assertEqual(get_possible_moves(self.board, "f4"),move_bishop(self.board, "f4"))
+
+    def test_get_possible_moves_queen(self):
+        """Vérifie que get_possible_moves renvoie les memes cases que la fonction move_queen pour une dame"""
+        self.board[4][5]="d"
+        self.assertEqual(get_possible_moves(self.board, "f4"),move_queen(self.board, "f4"))
+
+    def test_get_possible_moves_king(self):
+        """Vérifie que get_possible_moves renvoie les memes cases que la fonction move_king pour un roi"""
+        self.board[4][5]="r"
+        self.assertEqual(get_possible_moves(self.board, "f4"),move_king(self.board, "f4"))
+
+    def test_get_possible_moves_pawn(self):
+        """Vérifie que get_possible_moves renvoie les memes cases que la fonction move_pawn pour un pion"""
+        self.board[4][5]="P"
+        self.assertEqual(get_possible_moves(self.board, "f4"),move_pawn(self.board, "f4"))
+
+    def test_get_possible_moves_unknown(self):
+        """Vérifie qu'un caractere inconnu donné a get_possible_moves renvoie une liste vide"""
+        self.board[4][5]="x"
+        self.assertEqual(get_possible_moves(self.board, "f4"),[])

@@ -72,6 +72,33 @@ def move_pawn(board: list[list], square: str)->list[str]:
         possibility_list.append(indices_to_square(cell[0]+forward,cell[1]-1))               #on l'ajoute a la liste des cases accessibles
     return possibility_list                                                                 #on retourne la liste des cases accessibles
 
+def get_possible_moves(board: list[list[str]], square: str)->list[str]:
+    """Recoit le plateau et une case, regarde quel pion/pièce est sur la case et appelle la fonction qui convient pour le pion/pièce
+    (renvoie une liste vide si la case est vide ou une liste de cases si la case contient un pion/pièce)
+    """
+    cell=square_to_indices(square)              #on transforme la case du pion en indices (ex: "d4" -> (4,3))
+    letter=board[cell[0]][cell[1]].upper()      #on enregistre la contenance de cette case dans la variable 'letter' en majuscule (evite de faire la comparaison avec majuscule/minuscule)
+    match letter:                               #on regarde la variable 'letter'
+        case ".":                               #si elle contient "." (case vide)
+            return []                           #on retourne une liste vide
+        case "T":                               #si elle contient un "T" (une tour)
+            return move_rook(board, square)     #on appelle la fonction move_rook
+        case "C":                               #si elle contient un "C" (un cavalier)
+            return move_knight(board, square)   #on appelle la fonction move_knight
+        case "F":                               #si elle contient un "F" (un fou)
+            return move_bishop(board, square)   #on appelle la fonction move_bishop
+        case "D":                               #si elle contient un "D" (une dame)
+            return move_queen(board, square)    #on appelle la fonction move_queen
+        case "R":                               #si elle contient un "R" (un roi)
+            return move_king(board, square)     #on appelle la fonction move_king
+        case "P":                               #si elle contient un "P" (un pion)
+            return move_pawn(board, square)     #on appelle la fonction move_pawn
+        case _:                                 #si elle contient un autre caractere
+            return []                           #on retourne une liste vide
+    
+    
+
+
 def move_rook(board: list[list], square: str)->list[str]:
     """MOUVEMENT DE LA TOUR :Recoit un plateau et une case de depart et les transmet à slide_move avec la liste 
     des directions possibles et renvoie la liste des cases accessibles pour la tour"""
@@ -98,10 +125,10 @@ def move_knight(board: list[list], square: str)->list[str]:
     return step_move(board, square, DIRECTION_KNIGHT)                      #transmet le plateau, la case de depart et la liste des directions a step_move
 
 
-
 if __name__ == "__main__":
     board=create_empty_board(BOARD_SIZE)
-    board[7][0]="p"
-    board[3][0]="C"
+    board[4][5]="p"
+    # board[3][0]="C"
     print(board_to_string(board))
     print(move_pawn(board,"a1"))
+    # get_possible_moves(board, "a1")
