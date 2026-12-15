@@ -37,7 +37,8 @@ def initial_position()->list[list[str]]:
     return board                                # on retourne le plateau
 
 def board_to_string(board: list[list[str]])->str:
-    """Reçoit un plateau et renvoie le texte à afficher : chaque lettre est remplacée par son symbole (dictionnaire SYMBOLS),
+    """
+    Reçoit un plateau et renvoie le texte à afficher : chaque lettre est remplacée par son symbole (dictionnaire SYMBOLS),
     avec le numéro des rangées à gauche et les lettres des colonnes en bas.
     """
     lines=[]                                    #creation de la liste "ligne" vide
@@ -53,19 +54,19 @@ def board_to_string(board: list[list[str]])->str:
     return "\n".join(lines)                     #on retourne chaque ligne du plateau en inserant un retour a la ligne entre chaque
 
 def square_to_indices(square: str)->tuple[int, int]:
-    """Recoit une case avec une lettre et un chiffre (ex:"e2") et renvoie ses indices (ligne, colonne) dans le plateau"""
+    """Reçoit une case avec une lettre et un chiffre (ex:"e2") et renvoie ses indices (ligne, colonne) dans le plateau"""
     col=ord(square[0])-ord("a")                 #ecart entre la lettre et "a" : a -> 0, b -> 1 ... h -> 7
     row=BOARD_SIZE - int(square[1])             #la rangée 8 est en haut (ligne 0) : 8 - 2 = ligne 6 ; int() car "2" est du texte
     return (row,col)
 
 def indices_to_square(row: int,col: int)->str:
-    """Recoit un indice de ligne et de colonne et renvoie le nom de la case (ex : "e2")"""
+    """Reçoit un indice de ligne et de colonne et renvoie le nom de la case (ex : "e2")"""
     square_col=chr(col+ord("a"))                #inverse de square_to_indices : 0 -> a, 4 -> e ... 7 -> h
     square_row=BOARD_SIZE-row                   #ligne + rangée = 8, donc ligne 6 -> rangée 2
     return(f"{square_col}{square_row}")         #colle la lettre et le chiffre : "e2"
 
 def is_on_board(row: int,col: int)->bool:
-    """Recoit un indice de ligne et de colonne et renvoie True si la case est sur le plateau, False sinon"""
+    """Reçoit un indice de ligne et de colonne et renvoie True si la case est sur le plateau, False sinon"""
     return(0<=row<=BOARD_SIZE-1 and 0<=col<=BOARD_SIZE-1)   ##ligne ET colonne entre 0 et 7 ; servira à refuser les déplacements qui sortent du plateau
 
 

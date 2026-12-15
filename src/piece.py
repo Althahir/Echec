@@ -1,15 +1,19 @@
+WHITE="white"
+BLACK="black"
+
 def get_color(piece: str)-> str | None:
     """Renvoie la couleur du pion ou piece donnée ou indique None si c'est une case vide"""
     if piece==".":                  #si la case est vide
         return None                 #renvoie None
     if piece.isupper():             #si la case contient une majuscule
-        return "white"              #renvoie 'white'
+        return WHITE                #renvoie 'white'
     else:                           #sinon
-        return "black"              #renvoie 'black'
+        return BLACK                #renvoie 'black'
 
 
 def is_enemy(piece_a: str,piece_b: str)->bool:
-    """Prend 2 cases en entrée et renvoie True si ce sont des couleurs differentes 
+    """
+    Prend 2 cases en entrée et renvoie True si ce sont des couleurs differentes 
     et False si elles sont de la meme couleur ou si l'une d'entre elle est vide
     """
     color_a=get_color(piece_a)      #identification de la couleur de piece_a (ou None si case vide)
