@@ -1,5 +1,5 @@
 from board import board_to_string, square_to_indices, indices_to_square, create_empty_board, is_on_board, BOARD_SIZE
-from piece import is_enemy
+from piece import is_enemy, get_color
 
 DIRECTION_ROOK=[(+1,0),(-1,0),(0,+1),(0,-1)]                                       #on crée une liste qui indique toutes les directions possibles pour la tour(bas, haut, droite, gauche)
 DIRECTION_BISHOP=[(+1,-1),(-1,-1),(+1,+1),(-1,+1)]                                  #on crée une liste qui indique toutes les directions possibles pour le fou(diagonale bas gauche, diag haut gauche, bas droite et diag haut droite)
@@ -44,6 +44,36 @@ def step_move(board: list[list], case: str, direction: list)-> list[str]:
                 possibility_list.append(indices_to_square(next_row,next_col))                                           #on ajoute la nouvelle cellule a la liste des cases accessibles
     return possibility_list                                                                                             #on retourne la liste de destination
             
+
+def move_pawn(board: list[list], case: str)->list[str]:
+    """FONCTION DE DEPLACEMENT DU PION : Fonction qui recoit le plateau et la case du pion et renvoie la liste des cases accessibles au pion.
+    (- Si le pion est sur sa case de depart et que les 2 cases devant sont libre, on ajoute les 2 cases de devant a la liste des cases accessibles
+    - si un adversaire est dans une des 2 cases devant le pion en diagonale, on ajoute aussi ces cases a la liste
+    - si la case devant lui est libre on l'ajoute aussi puis on renvoie la liste des cases accessibles)"""
+    cell=square_to_indices(case)                                                            #on transforme la case du pion en indices (ex: "d4" -> (4,3))
+    color=get_color(board[cell[0]][cell[1]])                                                #on recupere la couleur du pion
+    possibility_list=[]                                                                     #on prepare une liste vide qui contiendra les cases accessibles au pion
+    if color=='black':                                                                      #si la couleur du pion est noire
+        sens=1                                                                              #le sens de deplacement est positif (descend sur le plateau)
+        depart=1                                                                            #la ligne de depart des pions noirs est la ligne 1 du plateau (correspond a la rangée 7 dans le terminal)
+    else:                                                                                   #sinon, si la couleur du pion est blanche
+        sens=-1                                                                             #le sens de deplacement est negatif (monte sur le plateau)
+        depart=6                                                                            #la ligne de depart des pions blancs est la ligne 6 du plateau (correspond a la rangée 2 du terminal)
+    if is_on_board(cell[0]+sens,cell[1]) and board[cell[0]+sens][cell[1]]==".":             #si la case qui est devant le pion est sur le plateau et qu'elle est vide
+        if cell[0]==depart and board[cell[0]+(sens*2)][cell[1]]==".":                       #on verifie si le pion est sur sa ligne de depart et que la 2e case devant lui est vide
+            possibility_list.append(indices_to_square(cell[0]+(sens*2),cell[1]))            #si c'est le cas on ajoute a la liste des cases accessibles la 2e case devant lui
+        possibility_list.append(indices_to_square(cell[0]+sens,cell[1]))                    #on ajoute la case devant lui a la liste des cases accessibles
+                                                                                            #AJOUTER LA POSSIBILITE DE MANGER LES ADVERSAIRES DES DIAGONALES
+    return possibility_list                                                                 #on retourne la liste des cases accessibles    
+
+    
+    
+  
+    
+ 
+
+
+
 def move_rook(board: list[list], case: str)->list[str]:
     """MOUVEMENT DE LA TOUR :Recoit un plateau et une case de depart et les transmet à slide_move avec la liste 
     des directions possibles et renvoie la liste des cases accessibles pour la tour"""
@@ -73,6 +103,9 @@ def move_knight(board: list[list], case: str)->list[str]:
 
 if __name__ == "__main__":
     board=create_empty_board(BOARD_SIZE)
-    board[0][0]="C"
-    print(board_to_string(board))
-    print(move_knight(board,"a8"))
+    board[1][0]="p"
+    # print(board_to_string(board))
+    # print(move_knight(board,"a8"))
+    
+    
+    print(move_pawn(board, "a7"))
