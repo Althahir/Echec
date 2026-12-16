@@ -124,6 +124,18 @@ def make_move(board: list[list[str]], start: str, end: str)->str :
     board[ind_start[0]][ind_start[1]]="."                                  #vider la case jouée
     return old_end                                                         #on retourne le contenu de la case de destination avant le coup pour annuler si besoin
 
+def cancel_move(board: list[list[str]], start: str, end:str, cancel:str)->None:
+    """
+    Reçoit le plateau, la case de départ et de destination du coup joué et le contenu de la case de destination avant le coup joué.
+    Annule le coup joué et remet les cases de départ et de destination à leur contenu avant le coup joué
+    """
+    ind_start=square_to_indices(start)                                     #on transforme la case d'origine en indices (ex: "d4" -> (4,3))
+    ind_end=square_to_indices(end)                                         #on transforme la case de destination en indices (ex: "d5" -> (3,3))
+    board[ind_start[0]][ind_start[1]]=board[ind_end[0]][ind_end[1]]        #on remet sur la case de depart le contenu de la case d'arrivée
+    board[ind_end[0]][ind_end[1]]=cancel                                   #on remet sur la case d'arrivée le contenu qu'elle avait avant le coup joué (parametre cancel)
+    
+
+
     
 
 
@@ -166,9 +178,12 @@ def move_knight(board: list[list], square: str)->list[str]:
 if __name__ == "__main__":
     board=create_empty_board(BOARD_SIZE)
     # board=initial_position()
-    board[2][5]="p"
-    board[3][4]="C"
+    board[1][0]="p"
+    # board[3][4]="C"
     print(board_to_string(board))
     # print(move_pawn(board,"a1"))
     # get_possible_moves(board, "a1")
-    # print(make_move(board, "a7", "a6"))
+    cancel=make_move(board, "a7", "a6")
+    print(board_to_string(board))
+    cancel_move(board, "a7", "a6", cancel)
+    print(board_to_string(board))

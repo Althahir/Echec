@@ -1,6 +1,6 @@
 import unittest
 from board import create_empty_board, initial_position, BOARD_SIZE
-from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn, get_possible_moves, is_valid_move, make_move
+from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn, get_possible_moves, is_valid_move, make_move, cancel_move
 from piece import BLACK, WHITE
 
 class TestMove(unittest.TestCase):
@@ -333,3 +333,28 @@ class TestMove(unittest.TestCase):
         self.assertEqual(make_move(self.board, "f6", "e5"), "C")
         self.assertEqual(self.board[2][5],".")
         self.assertEqual(self.board[3][4],"p")
+
+    def test_cancel_move_no_capture(self):
+        """COUP SANS PRISE :
+        Vérifie que :
+        - cancel_move remet bien sur la case de départ le pion/pièce joué par make_move
+        - cancel_move remet bien la case de destination vide comme elle l'était avant le dernier coup joué
+        """
+        board=initial_position()
+        cancel=make_move(board, "a7", "a6")
+        cancel_move(board, "a7", "a6", cancel)
+        self.assertEqual(board[1][0],"p")
+        self.assertEqual(board[2][0],".")
+
+    def test_cancel_move_capture(self):
+        """COUP AVEC PRISE :
+        Vérifie que :
+        - cancel_move remet bien sur la case de départ le pion/pièce joué par make_move
+        - cancel_move remet bien sur la case de destination le pion/pièce qui a été mangé sur le coup joué
+        """
+        self.board[2][5]="p"
+        self.board[3][4]="C"
+        cancel=make_move(self.board, "f6", "e5")
+        cancel_move(self.board, "f6", "e5", cancel)
+        self.assertEqual(self.board[2][5],"p")
+        self.assertEqual(self.board[3][4],"C")
