@@ -1,7 +1,8 @@
 import unittest
+import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king
+from rules import find_king, is_attacked_king, get_legal_moves
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -59,4 +60,34 @@ class TestRules(unittest.TestCase):
     def test_is_attacked_king_true_knight(self):
         """Vérifie que is_attacked_king renvoie True si le roi de la couleur demandée est accessible par un cavalier adverse même si des pions sont entre eux"""
         self.board[2][3]="C"
-        self.assertTrue(is_attacked_king(self.board, BLACK))    
+        self.assertTrue(is_attacked_king(self.board, BLACK))
+
+    def test_get_legal_moves_bishop_stucked(self):
+        """Vérifie que get_legal_moves sur un fou qui protége le roi ne peut aller nulle part"""
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[3][4]="F"
+        board[0][4]="t"
+        self.assertEqual(get_legal_moves(board, "e5"),[])
+
+    def test_get_legal_moves_rook_stucked(self):
+        """Vérifie que get_legal_moves sur une tour qui protége le roi ne peut se déplacer que dans la colonne qui ne met pas le roi en echec"""
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[3][4]="T"
+        board[0][4]="t"
+        self.assertCountEqual(get_legal_moves(board, "e5"),["e2", "e3", "e4", "e6", "e7", "e8"])
+
+    def test_get_legal_moves_king_warning(self):
+        """Vérifie que get_legal_moves sur un roi renvoie la liste des cases qui ne le mette pas en danger"""
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[0][4]="t"
+        self.assertCountEqual(get_legal_moves(board, "e1"),["d1","d2","f2","f1"])
+
+    def test_get_legal_moves_dont_change_board(self):
+        """Vérifie que le plateau est bien inchangé apres le passement de get_legal_moves"""
+        self.board[2][4]="P"
+        copy_board=copy.deepcopy(self.board)
+        get_legal_moves(self.board, "e6")
+        self.assertEqual(self.board, copy_board)
