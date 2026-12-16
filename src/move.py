@@ -176,14 +176,22 @@ def move_knight(board: list[list], square: str)->list[str]:
 
 
 if __name__ == "__main__":
-    board=create_empty_board(BOARD_SIZE)
-    # board=initial_position()
-    board[1][0]="p"
+    # board=create_empty_board(BOARD_SIZE)
+    board=initial_position()
+    board[2][4]="P"
+    board[3][4]="P"
+    board[2][2]="P"
+    board[3][2]="P"
+    board[3][3]="P"
+    board[2][3]="C"
+
+    # board[3][4]="T"
+    # board[1][0]="p"
     # board[3][4]="C"
     print(board_to_string(board))
     # print(move_pawn(board,"a1"))
     # get_possible_moves(board, "a1")
-    cancel=make_move(board, "a7", "a6")
-    print(board_to_string(board))
-    cancel_move(board, "a7", "a6", cancel)
-    print(board_to_string(board))
+    # cancel=make_move(board, "a7", "a6")
+    # print(board_to_string(board))
+    # cancel_move(board, "a7", "a6", cancel)
+    # print(board_to_string(board))

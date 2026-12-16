@@ -1,5 +1,6 @@
-from piece import get_color
-from board import initial_position, indices_to_square, BOARD_SIZE
+from piece import get_color, is_enemy, WHITE, BLACK
+from board import initial_position, indices_to_square, square_to_indices, create_empty_board, BOARD_SIZE
+from move import get_possible_moves
 
 def find_king(board: list[list[str]], color: str)->str | None:
     """Reçoit un plateau et une couleur et renvoie l'emplacement du roi de cette couleur (renvoie None si aucun roi de cette couleur sur le plateau)"""
@@ -9,11 +10,32 @@ def find_king(board: list[list[str]], color: str)->str | None:
                 if get_color(board[row][col])==color:           #si la couleur de la pièce posée à cette position correspond à la couleur demandée
                     return indices_to_square(row,col)           #on transforme l'indice de cet emplacement au format case (ex : "e1") et on le retourne
     return None                                                 #si pas de roi de cette couleur sur le plateau on renvoie None
+
+def is_attacked_king(board: list[list[str]], color: str)->bool:
+    """Reçoit un plateau et une couleur et renvoie True si le roi de cette couleur est atteignable par une pièce ennemie, False sinon"""
+    square_king=find_king(board, color)                                         #on recherche si un roi de la couleur demandée est sur le plateau, si oui on enregistre son emplacement
+    if square_king is None:                                                     #si pas de roi de la couleur demandée sur le plateau
+        return False                                                            #on renvoie False
+    indices_king=square_to_indices(square_king)                                 #on recupere les indices de l'emplacement du roi de la couleur demandée
+    king=board[indices_king[0]][indices_king[1]]                                #on enregistre la valeur du roi demandé ('r' ou 'R') dans la variable 'king'
+    for col in range(BOARD_SIZE):                                               #pour chaque colonne du plateau
+        for row in range(BOARD_SIZE):                                           #pour chaque case de la colonne
+            tested=board[row][col]                                              #on enregistre la valeur de la case dans la variable 'tested'
+            square_tested=indices_to_square(row, col)                           #on recupere l'emplacement sous forme de case (ex: 'e2') de la case testée
+            if is_enemy(king,tested):                                           #si l'element testé est un ennemi du roi demandé
+                if(square_king in get_possible_moves(board,square_tested)):     #si le roi est atteignable par l'élement testé
+                    return True                                                 #on retourne True
+    return False                                                                #si aucun attaquant trouvé on retourne False
+                
+
             
                 
 
 
 
 if __name__=="__main__":
-    board=initial_position()
-    print(find_king(board, BLACK))
+    board=create_empty_board(BOARD_SIZE)
+    # board=initial_position()
+    # board[1][3]='P'
+    print(is_attacked_king(board, WHITE))
+
