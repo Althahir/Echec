@@ -86,7 +86,7 @@ class TestRules(unittest.TestCase):
         self.assertCountEqual(get_legal_moves(board, "e1"),["d1","d2","f2","f1"])
 
     def test_get_legal_moves_dont_change_board(self):
-        """Vérifie que le plateau est bien inchangé apres le passement de get_legal_moves"""
+        """Vérifie que le plateau est bien inchangé apres le passage de get_legal_moves"""
         self.board[2][4]="P"
         copy_board=copy.deepcopy(self.board)
         get_legal_moves(self.board, "e6")
