@@ -133,11 +133,6 @@ def cancel_move(board: list[list[str]], start: str, end:str, cancel:str)->None:
     ind_end=square_to_indices(end)                                         #on transforme la case de destination en indices (ex: "d5" -> (3,3))
     board[ind_start[0]][ind_start[1]]=board[ind_end[0]][ind_end[1]]        #on remet sur la case de depart le contenu de la case d'arrivée
     board[ind_end[0]][ind_end[1]]=cancel                                   #on remet sur la case d'arrivée le contenu qu'elle avait avant le coup joué (parametre cancel)
-    
-
-
-    
-
 
 def move_rook(board: list[list], square: str)->list[str]:
     """

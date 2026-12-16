@@ -1,6 +1,6 @@
 from piece import get_color, is_enemy, WHITE, BLACK
-from board import initial_position, indices_to_square, square_to_indices, create_empty_board, BOARD_SIZE
-from move import get_possible_moves
+from board import initial_position, indices_to_square, square_to_indices, create_empty_board, board_to_string, BOARD_SIZE
+from move import get_possible_moves, make_move, cancel_move
 
 def find_king(board: list[list[str]], color: str)->str | None:
     """Reçoit un plateau et une couleur et renvoie l'emplacement du roi de cette couleur (renvoie None si aucun roi de cette couleur sur le plateau)"""
@@ -26,6 +26,19 @@ def is_attacked_king(board: list[list[str]], color: str)->bool:
                 if(square_king in get_possible_moves(board,square_tested)):     #si le roi est atteignable par l'élement testé
                     return True                                                 #on retourne True
     return False                                                                #si aucun attaquant trouvé on retourne False
+
+def get_legal_moves(board: list[list[str]], square: str)->list[str]:
+    """Reçoit le plateau et une case et renvoie la liste des coups qui ne mettent pas le joueur en echec (plateau inchangé)"""
+    legal_moves=[]                                      #on prepare une liste vide pour y enregistrer les coups legaux (qui ne mette pas le roi du joueur en echec)
+    indices_square=square_to_indices(square)            #on recuper les indices d'emplacement de la case 
+    piece=board[indices_square[0]][indices_square[1]]   #on recherche quelle pièce est sur cet emplacement et on le met dans la variable 'piece'
+    color=get_color(piece)                              #on récupere la couleur de la pièce en question
+    for move in get_possible_moves(board, square):      #pour chaque mouvement possible de la pièce en question
+        cancel=make_move(board, square, move)           #on execute le mouvement (en mettant dans la variable 'cancel' le contenu de la case de destination en cas d'annulation)
+        if not is_attacked_king(board, color):          #si le coup ne laisse pas le roi du joueur en echec
+            legal_moves.append(move)                    #on ajoute le coup a la liste preparée en debut de fonction
+        cancel_move(board, square, move, cancel)        #on annule le coup
+    return legal_moves                                  #on retourne la liste des coups legaux
                 
 
             
@@ -34,8 +47,10 @@ def is_attacked_king(board: list[list[str]], color: str)->bool:
 
 
 if __name__=="__main__":
-    board=create_empty_board(BOARD_SIZE)
-    # board=initial_position()
-    # board[1][3]='P'
-    print(is_attacked_king(board, WHITE))
+    # board=create_empty_board(BOARD_SIZE)
+    board=initial_position()
+    board[1][3]='P'
+    # print(is_attacked_king(board, WHITE))
+    print(board_to_string(board))
+    print(get_legal_moves(board, "e8"))
 
