@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -122,3 +122,22 @@ class TestRules(unittest.TestCase):
         board[3][4]="F"
         board[0][4]="t"
         self.assertFalse(is_valid_move(board, "e5", "d6", WHITE))
+
+    def test_has_legal_moves_true(self):
+        """Vérifie que has_legal_moves renvoit True lorsque la couleur demandée a encore des coups a jouer"""
+        self.assertTrue(has_legal_moves(self.board, WHITE))
+
+    def test_has_legal_moves_false(self):
+        """Vérifie que has_legal_moves renvoit False lorsque la couleur demandée n'a plus de coup a jouer"""
+        board=create_empty_board(BOARD_SIZE)
+        board[0][1]="P"
+        board[5][2]="r"
+        self.assertFalse(has_legal_moves(board, WHITE))
+
+    def test_has_legal_moves_stalemate(self):
+        """Vérifie que lorsque un roi est en PAT, has_legal_moves renvoit false"""
+        board=create_empty_board(BOARD_SIZE)
+        board[0][7]="r"
+        board[1][0]="T"
+        board[7][6]="T"
+        self.assertFalse(has_legal_moves(board, BLACK))
