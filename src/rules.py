@@ -40,7 +40,18 @@ def get_legal_moves(board: list[list[str]], square: str)->list[str]:
         cancel_move(board, square, move, cancel)        #on annule le coup
     return legal_moves                                  #on retourne la liste des coups legaux
                 
-
+def is_valid_move(board: list[list[str]], start: str, end: str, color_player: str)-> bool:
+    """
+    Reçoit le plateau, la case du pion joué, la case où le joueur veut mettre le pion et la couleur du joueur et renvoie True ou False
+    -Si le joueur joue un pion/pièce qui n'est pas de la couleur qui lui est attribué : renvoie False
+    -Si le joueur veut mettre son pion/pièce a une case qui ne lui est pas accessible : renvoie False
+    -Si le joueur veut faire un coup qui mettrait son roi en echec : renvoie False
+    """
+    cell=square_to_indices(start)                         #on transforme la case du pion en indices (ex: "d4" -> (4,3))
+    color=get_color(board[cell[0]][cell[1]])              #on recupere la couleur du pion
+    if color != color_player:                             #si la couleur du joueur est differente de la couleur du pion joué.
+        return False                                      #retourne False
+    return end in get_legal_moves(board, start)           #renvoie True si la case d'arrivée fait partie des coups legaux, sinon False
             
                 
 

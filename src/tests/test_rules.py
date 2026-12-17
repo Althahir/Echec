@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -91,3 +91,34 @@ class TestRules(unittest.TestCase):
         copy_board=copy.deepcopy(self.board)
         get_legal_moves(self.board, "e6")
         self.assertEqual(self.board, copy_board)
+
+    def test_is_valid_move_color_player(self):
+        """Vérifie que le joueur qui a la couleur blanche attribuée ne peut pas déplacer un pion noir"""
+        self.assertFalse(is_valid_move(self.board, "b7", "b6", WHITE))
+
+    def test_is_valid_move_empty(self):
+        """Vérifie que si le joueur choisit une case vide à jouer, is_valid_move renvoie 'False'"""
+        self.assertFalse(is_valid_move(self.board, "d4", "d8", BLACK))
+
+    def test_is_valid_move_bad_move(self):
+        """
+        Vérifie que si le joueur choisit une case de destination qui n'est pas accessible a sa pièce, la fonction
+        is_valid_move renvoie 'False'
+        """
+        self.assertFalse(is_valid_move(self.board, "b8", "d6", BLACK))
+
+    def test_is_valid_move_white(self):
+        """Vérifie que le joueur qui a la couleur blanche attribuée peut jouer un pion blanc"""
+        self.assertTrue(is_valid_move(self.board, "a2", "a4", WHITE))
+
+    def test_is_valid_move_black(self):
+        """Vérifie que le joueur qui a la couleur noire attribuée peut jouer une pièce noire"""
+        self.assertTrue(is_valid_move(self.board, "b8", "c6", BLACK))
+
+    def test_is_valid_move_bishop_defend_king(self):
+        """Vérifie qu'un fou qui protège un roi ne peut pas se déplacer"""
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[3][4]="F"
+        board[0][4]="t"
+        self.assertFalse(is_valid_move(board, "e5", "d6", WHITE))

@@ -100,17 +100,7 @@ def get_possible_moves(board: list[list[str]], square: str)->list[str]:
         case _:                                 #si elle contient un autre caractere
             return []                           #on retourne une liste vide
     
-def is_valid_move(board: list[list[str]], start: str, end: str, color_player: str)-> bool:
-    """
-    Reçoit le plateau, la case du pion joué, la case où le joueur veut mettre le pion et la couleur du joueur et renvoie True ou False
-    -Si le joueur joue un pion/pièce qui n'est pas de la couleur qui lui est attribué : renvoie False
-    -Si le joueur veut mettre son pion/pièce a une case qui ne lui est pas accessible : renvoie False
-    """
-    cell=square_to_indices(start)                         #on transforme la case du pion en indices (ex: "d4" -> (4,3))
-    color=get_color(board[cell[0]][cell[1]])              #on recupere la couleur du pion
-    if color != color_player:                             #si la couleur du joueur est differente de la couleur du pion joué.
-        return False                                      #retourne False
-    return end in get_possible_moves(board, start)        #renvoie True si la case d'arrivée fait partie des coups possibles, sinon False
+
                                                                                
 def make_move(board: list[list[str]], start: str, end: str)->str :
     """

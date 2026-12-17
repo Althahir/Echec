@@ -1,6 +1,6 @@
 import unittest
 from board import create_empty_board, initial_position, BOARD_SIZE
-from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn, get_possible_moves, is_valid_move, make_move, cancel_move
+from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn, get_possible_moves, make_move, cancel_move
 from piece import BLACK, WHITE
 
 class TestMove(unittest.TestCase):
@@ -280,34 +280,6 @@ class TestMove(unittest.TestCase):
         """Vérifie qu'un caractere inconnu donné a get_possible_moves renvoie une liste vide"""
         self.board[4][5]="x"
         self.assertEqual(get_possible_moves(self.board, "f4"),[])
-
-    def test_is_valid_move_color_player(self):
-        """Vérifie que le joueur qui a la couleur blanche attribuée ne peut pas déplacer un pion noir"""
-        board=initial_position()
-        self.assertFalse(is_valid_move(board, "b7", "b6", WHITE))
-
-    def test_is_valid_move_empty(self):
-        """Vérifie que si le joueur choisit une case vide à jouer, is_valid_move renvoie 'False'"""
-        board=initial_position()
-        self.assertFalse(is_valid_move(board, "d4", "d8", BLACK))
-
-    def test_is_valid_move_bad_move(self):
-        """
-        Vérifie que si le joueur choisit une case de destination qui n'est pas accessible a sa pièce, la fonction
-        is_valid_move renvoie 'False'
-        """
-        board=initial_position()
-        self.assertFalse(is_valid_move(board, "b8", "d6", BLACK))
-
-    def test_is_valid_move_white(self):
-        """Vérifie que le joueur qui a la couleur blanche attribuée peut jouer un pion blanc"""
-        board=initial_position()
-        self.assertTrue(is_valid_move(board, "a2", "a4", WHITE))
-
-    def test_is_valid_move_black(self):
-        """Vérifie que le joueur qui a la couleur noire attribuée peut jouer une pièce noire"""
-        board=initial_position()
-        self.assertTrue(is_valid_move(board, "b8", "c6", BLACK))
 
     def test_make_move_no_capture(self):
         """COUP SANS PRISE :
