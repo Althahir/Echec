@@ -52,16 +52,23 @@ def is_valid_move(board: list[list[str]], start: str, end: str, color_player: st
     if color != color_player:                             #si la couleur du joueur est differente de la couleur du pion joué.
         return False                                      #retourne False
     return end in get_legal_moves(board, start)           #renvoie True si la case d'arrivée fait partie des coups legaux, sinon False
-            
-                
 
-
+def has_legal_moves(board: list[list[str]], color:str)->bool:
+    """Reçoit un plateau et une couleur et renvoie True si le joueur a au moins encore un coup possible a jouer et False sinon"""
+    for col in range(BOARD_SIZE):                           #pour chaque colonne du plateau
+        for row in range(BOARD_SIZE):                       #pour chaque case de la colonne
+            if get_color(board[row][col])==color:           #si la pièce sur cette case est identique a la couleur demandée
+                case=indices_to_square(row, col)            #on recherche le nom de la case de la pièce
+                if get_legal_moves(board, case):            #si un mouvement legal existe pour cette pièce
+                    return True                             #on renvoie True
+    return False                                            #sinon on renvoie False
 
 if __name__=="__main__":
     # board=create_empty_board(BOARD_SIZE)
     board=initial_position()
-    board[1][3]='P'
+    # board[1][3]='P'
     # print(is_attacked_king(board, WHITE))
     print(board_to_string(board))
-    print(get_legal_moves(board, "e8"))
+    # print(get_legal_moves(board, "e8"))
+    print(has_legal_moves(board, WHITE))
 
