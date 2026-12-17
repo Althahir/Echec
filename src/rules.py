@@ -67,6 +67,10 @@ def is_checkmate(board: list[list[str]], color: str)->bool:
     """Reçoit un plateau et une couleur et retourne True si le roi de la couleur est en echec et mat sinon False"""
     return is_attacked_king(board, color) and not has_legal_moves(board, color)
 
+def is_stalemate(board: list[list[str]], color: str)->bool:
+    """Reçoit un plateau et une couleur et retourne True si le roi est en pat sinon False"""
+    return not is_attacked_king(board, color) and not has_legal_moves(board, color)
+
 if __name__=="__main__":
     board=create_empty_board(BOARD_SIZE)
     board[0][7]="r"

@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -170,3 +170,21 @@ class TestRules(unittest.TestCase):
         board[0][6]="p"
         board[0][7]="p"
         self.assertFalse(is_checkmate(board, BLACK))
+
+    def test_is_stalemate_true(self):
+        """Vérifie que is_stalemate renvoie True si le roi est en pat"""
+        board=create_empty_board(BOARD_SIZE)
+        board[0][7]="r"
+        board[1][0]="T"
+        board[7][6]="T"
+        board[2][5]="P"
+        self.assertTrue(is_stalemate(board, BLACK))
+
+    def test_is_stalemate_false(self):
+        """Vérifie que is_stalemate renvroie False si le roi est en echec et mat"""
+        board=create_empty_board(BOARD_SIZE)
+        board[0][7]="r"
+        board[0][0]="T"
+        board[7][7]="T"
+        board[7][0]="F"
+        self.assertFalse(is_stalemate(board, BLACK))
