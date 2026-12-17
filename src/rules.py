@@ -63,12 +63,21 @@ def has_legal_moves(board: list[list[str]], color:str)->bool:
                     return True                             #on renvoie True
     return False                                            #sinon on renvoie False
 
+def is_checkmate(board: list[list[str]], color: str)->bool:
+    """Reçoit un plateau et une couleur et retourne True si le roi de la couleur est en echec et mat sinon False"""
+    return is_attacked_king(board, color) and not has_legal_moves(board, color)
+
 if __name__=="__main__":
-    # board=create_empty_board(BOARD_SIZE)
-    board=initial_position()
+    board=create_empty_board(BOARD_SIZE)
+    board[0][7]="r"
+    board[1][0]="T"
+    board[7][6]="T"
+
+    # board=initial_position()
     # board[1][3]='P'
     # print(is_attacked_king(board, WHITE))
     print(board_to_string(board))
     # print(get_legal_moves(board, "e8"))
-    print(has_legal_moves(board, WHITE))
+    # print(has_legal_moves(board, WHITE))
+    print(is_checkmate(board, BLACK))
 

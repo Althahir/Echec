@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -97,13 +97,13 @@ class TestRules(unittest.TestCase):
         self.assertFalse(is_valid_move(self.board, "b7", "b6", WHITE))
 
     def test_is_valid_move_empty(self):
-        """Vérifie que si le joueur choisit une case vide à jouer, is_valid_move renvoie 'False'"""
+        """Vérifie que si le joueur choisit une case vide à jouer, is_valid_move renvoie False"""
         self.assertFalse(is_valid_move(self.board, "d4", "d8", BLACK))
 
     def test_is_valid_move_bad_move(self):
         """
         Vérifie que si le joueur choisit une case de destination qui n'est pas accessible a sa pièce, la fonction
-        is_valid_move renvoie 'False'
+        is_valid_move renvoie False
         """
         self.assertFalse(is_valid_move(self.board, "b8", "d6", BLACK))
 
@@ -135,9 +135,38 @@ class TestRules(unittest.TestCase):
         self.assertFalse(has_legal_moves(board, WHITE))
 
     def test_has_legal_moves_stalemate(self):
-        """Vérifie que lorsque un roi est en PAT, has_legal_moves renvoit false"""
+        """Vérifie que lorsque un roi est en pat, has_legal_moves renvoit False"""
         board=create_empty_board(BOARD_SIZE)
         board[0][7]="r"
         board[1][0]="T"
         board[7][6]="T"
         self.assertFalse(has_legal_moves(board, BLACK))
+
+    def test_is_checkmate_true(self):
+        """Vérifie que is_checkmate renvoie True quand un roi est en echec et mat"""
+        board=create_empty_board(BOARD_SIZE)
+        board[0][7]="r"
+        board[0][0]="T"
+        board[7][7]="T"
+        board[7][0]="F"
+        self.assertTrue(is_checkmate(board, BLACK))
+
+    def test_is_checkmate_false_when_stelemate(self):
+        """Vérifie que is_checkmate renvoie False quand le roi est en pat"""
+        board=create_empty_board(BOARD_SIZE)
+        board[0][7]="r"
+        board[1][0]="T"
+        board[7][6]="T"
+        board[2][5]="P"
+        self.assertFalse(is_checkmate(board, BLACK))
+
+    def test_is_checkmate_false_pawn_hero(self):
+        """Vérifie que is_checkmate renvoie False si un pion peut s'intercaler entre le roi attaqué et l'attaquant"""
+        board=create_empty_board(BOARD_SIZE)
+        board[1][7]="r"
+        board[1][0]="T"
+        board[2][6]="p"
+        board[2][7]="p"
+        board[0][6]="p"
+        board[0][7]="p"
+        self.assertFalse(is_checkmate(board, BLACK))
