@@ -99,8 +99,6 @@ def get_possible_moves(board: list[list[str]], square: str)->list[str]:
             return move_pawn(board, square)     #on appelle la fonction move_pawn
         case _:                                 #si elle contient un autre caractere
             return []                           #on retourne une liste vide
-    
-
                                                                                
 def make_move(board: list[list[str]], start: str, end: str)->str :
     """
@@ -123,6 +121,16 @@ def cancel_move(board: list[list[str]], start: str, end:str, cancel:str)->None:
     ind_end=square_to_indices(end)                                         #on transforme la case de destination en indices (ex: "d5" -> (3,3))
     board[ind_start[0]][ind_start[1]]=board[ind_end[0]][ind_end[1]]        #on remet sur la case de depart le contenu de la case d'arrivée
     board[ind_end[0]][ind_end[1]]=cancel                                   #on remet sur la case d'arrivée le contenu qu'elle avait avant le coup joué (parametre cancel)
+
+def takeback(board: list[list[str]], move:tuple)->None:
+    """
+    Reçoit un plateau et un tuple contenant la case de depart, la case d'arrivée, le contenu de la case d'arrivée avant le coup joué 
+    et la valeur du pion avant promotion s'il y a eu promotion (pion blanc ou noir). Remet le plateau comme il l'etait avant le coup joué"""
+    start, end, old_end, pawn=move                                          #on debale le contenu du tuple reçu dans les 4 variables
+    if pawn is not None:                                                    #s'il y a eu la promotion d'un pion (None = aucune promotion)
+        indices_end=square_to_indices(end)                                  #on recherche les indices de la case de destination sur le plateau  
+        board[indices_end[0]][indices_end[1]]=pawn                          #on remet sur la case de fin du plateau le pion qui existait avant promotion
+    cancel_move(board, start, end, old_end)                                 #raméne la pièce sur la case de départ et remet sur la case d'arrivée ce qu'il y avait avant le coup joué (y compris une pièce prise)
 
 def move_rook(board: list[list], square: str)->list[str]:
     """

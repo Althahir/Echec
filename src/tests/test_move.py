@@ -1,7 +1,9 @@
 import unittest
+import copy
 from board import create_empty_board, initial_position, BOARD_SIZE
-from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn, get_possible_moves, make_move, cancel_move
+from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn, get_possible_moves, make_move, cancel_move, takeback
 from piece import BLACK, WHITE
+from rules import pawn_promotion
 
 class TestMove(unittest.TestCase):
     def setUp(self):
@@ -330,3 +332,52 @@ class TestMove(unittest.TestCase):
         cancel_move(self.board, "f6", "e5", cancel)
         self.assertEqual(self.board[2][5],"p")
         self.assertEqual(self.board[3][4],"C")
+
+    def test_takeback_no_promotion(self):
+        """COUP SANS PROMOTION :
+        Vérifie que :
+        -Takeback gére bien le deballage du tuple reçu pour transmettre les bons éléments a cancel_move"""
+        board=initial_position()
+        history=[]
+        start="a7"
+        end="a6"
+        pawn=None
+        copy_board=copy.deepcopy(board)
+        old_end=make_move(board, start, end)
+        history.append((start, end, old_end, pawn))
+        takeback(board, history[0])
+        self.assertEqual(board, copy_board)
+
+    def test_takeback_promotion_white(self):
+        """COUP AVEC PROMOTION :
+        Vérifie que :
+        -Takeback gére bien le deballage du tuple reçu pour transmettre les bons éléments a cancel_move
+        -Takeback remet bien le pion blanc avant promotion sur le plateau"""
+        history=[]
+        self.board[1][0]="P"
+        start="a7"
+        end="a8"
+        pawn=None
+        copy_board=copy.deepcopy(self.board)
+        old_end=make_move(self.board, start, end)
+        pawn=pawn_promotion(self.board, end, "d")
+        history.append((start, end, old_end, pawn))
+        takeback(self.board, history[0])
+        self.assertEqual(self.board, copy_board)
+
+    def test_takeback_promotion_black(self):
+        """COUP AVEC PROMOTION :
+        Vérifie que :
+        -Takeback gére bien le deballage du tuple reçu pour transmettre les bons éléments a cancel_move
+        -Takeback remet bien le pion noir avant promotion sur le plateau"""
+        history=[]
+        self.board[6][0]="p"
+        start="a2"
+        end="a1"
+        pawn=None
+        copy_board=copy.deepcopy(self.board)
+        old_end=make_move(self.board, start, end)
+        pawn=pawn_promotion(self.board, end, "c")
+        history.append((start, end, old_end, pawn))
+        takeback(self.board, history[0])
+        self.assertEqual(self.board, copy_board)
