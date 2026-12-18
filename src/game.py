@@ -1,6 +1,6 @@
-from board import initial_position, board_to_string, square_to_indices, is_on_board, create_empty_board, BOARD_SIZE
+from board import initial_position, board_to_string, square_to_indices, is_on_board
 from move import make_move
-from rules import is_valid_move, get_legal_moves, is_checkmate, is_stalemate, pawn_promotion, is_valid_promotion
+from rules import is_valid_move, get_legal_moves, is_checkmate, is_stalemate, pawn_promotion, is_promotion, is_valid_promotion
 from piece import get_color, WHITE, BLACK
 import os
 
@@ -27,12 +27,13 @@ def valid_write(case: str)->bool:
         return True                                                         #renvoie True
 
 
-def game (board: list[list[str]]):
+def game(board: list[list[str]]):
     """Fonction qui traite une partie. Elle reçoit le plateau et gére le deroulement de la partie"""
     color_list=[WHITE, BLACK]                                                                           #on prepare une liste qui comprend les 2 couleurs des joueurs
     end_game=False                                                                                      #on prepare un booléén sur False qui terminera la partie
     is_valid_start=False                                                                                #on prepare un booléén qui verifiera si la case de départ saisie est valide
     is_valid_end=False                                                                                  #on prépare un booléén qui verifiera si la case de destination saisie est valide
+    promotion=""                                                                                        #on prépare une variable promotion qui servira en cas de promotion d'un pion
     print(board_to_string(board))                                                                       #on imprime le plateau sur l'invite de commande
     while end_game==False:                                                                              #tant que le booléén de fin de partie est sur False
         for color in color_list:                                                                        #pour chaque couleur de la liste des 2 couleurs
@@ -73,14 +74,17 @@ def game (board: list[list[str]]):
                 
             if is_valid_move(board, start, end, color):                                                 #si la case de depart et de destination sont valides
                 old_end=make_move(board, start, end)                                                    #on execute le deplacement en gardant l'ancien contenu de le case de destination          
+                if is_promotion(board, end):                                                            #si le coup joué a permis à un pion d'être promu
+                    while not is_valid_promotion(promotion):                                            #tant que la saisie de la pièce voulue en promotion n'est pas valide
+                        promotion=input(f"\nJoueur {color_text} : Votre pion doit être promu!!\n"       #on indique au joueur que son pion doit avoir une promotion
+                        f"Veuillez indiquer une piéce qui remplacera le pion :\n"                       #on lui propose les lettres qui correspondent a chaque pièce
+                        f"- D = Dame\n"                                                                 #D pour la dame
+                        f"- C = Cavalier\n"                                                             #C pour le cavalier
+                        f"- F = Fou\n"                                                                  #F pour le fou
+                        f"- T = Tour\n")                                                                #T pour la tour
+                    pawn=pawn_promotion(board, end, promotion)                                          #on promeut le pion en conservant l'ancien pion dans la variable pawn en cas d'annulation
+                    promotion = ""                                                                      #on remet la variable promotion a son etat initial en cas de prochaine promotion
                 is_valid_start=False                                                                    #on remet le booléén case de depart a invalide (pour pouvoir executer le coup suivant)
-                if is_valid_promotion(board, end):                                                          #si le coup joué a permis a un pion d'être promu
-                    input(f"Joueur {color_text} : Votre pion doit être promu!!\n"
-                    f"Veuillez indiquer une piéce qui remplacera le pion :\n"
-                    f"- D = Dame\n"
-                    f"- C = Cavalier\n"
-                    f"- F = Fou\n"
-                    f"- T = Tour")
                 is_valid_end=False                                                                      #on remet le booléén case de destination a invalide (idem)
                 clear_console()                                                                         #on nettoie l'invité de commande entre chaque coup joué
                 print(board_to_string(board))                                                           #on reimprime le plateau de jeu modifié pour le joueur suivant
@@ -96,7 +100,5 @@ def game (board: list[list[str]]):
                 break                                                                                   #on sort de la boucle
 
 if __name__ == "__main__":
-    # board=initial_position()
-    board=create_empty_board(BOARD_SIZE)
-    board[1][5]="P"
+    board=initial_position()
     game(board)
