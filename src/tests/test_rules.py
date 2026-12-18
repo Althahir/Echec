@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, pawn_promotion
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -188,6 +188,30 @@ class TestRules(unittest.TestCase):
         board[7][7]="T"
         board[7][0]="F"
         self.assertFalse(is_stalemate(board, BLACK))
+
+    def test_is_promotion_true_white(self):
+        """Vérifie que is_promotion renvoie True si un pion blanc est en ligne 0"""
+        board=create_empty_board(BOARD_SIZE)
+        board[0][7]="P"
+        self.assertTrue(is_promotion(board, "h8"))
+
+    def test_is_promotion_true_black(self):
+        """Vérifie que is_promotion renvoie True si un pion noir est en ligne 7"""
+        board=create_empty_board(BOARD_SIZE)
+        board[7][7]="p"
+        self.assertTrue(is_promotion(board, "h1"))
+
+    def test_is_promotion_not_last_row(self):
+        """Vérifie que is_promotion renvoie False si un pion n'est pas en derniere ligne"""
+        board=create_empty_board(BOARD_SIZE)
+        board[1][7]="P"
+        self.assertFalse(is_promotion(board, "h7"))   
+
+    def test_is_promotion_not_pawn(self):
+        """Vérifie que is_promotion renvoie False si la pièce qui est en derniere ligne n'est pas un pion"""
+        board=create_empty_board(BOARD_SIZE)
+        board[0][7]="C"
+        self.assertFalse(is_promotion(board, "h8")) 
 
     def test_is_valid_promotion_queen(self):
         """Vérifie que is_valid_promotion renvoie True si la promotion demandée est valide (est une lettre des promotion saisie en minuscule ou majuscule)"""

@@ -76,6 +76,20 @@ def is_valid_promotion(promotion: str)->bool:
     promotion=promotion.upper()                 #on passe la lettre saisie par l'utilisateur en majuscule
     return promotion in ["D","F","C","T"]       #si la lettre est un D, un F, un C ou un T on retourne True sinon False
 
+def is_promotion(board: list[list[str]], area: str)->bool:
+    """Reçoit un plateau et une case et renvoie True si la case doit avoir une promotion et False sinon"""
+    indices_area=square_to_indices(area)                                #on recupere l'emplacement du pion
+    pawn=board[indices_area[0]][indices_area[1]]                        #on recupere la valeur qui est sur cet emplacement
+    if pawn in ["p","P"]:                                               #si cette valeur est "p" (pion noir) ou "P" (pion blanc)
+        if get_color(pawn)==WHITE and indices_area[0]==0:               #si la couleur du pion est blanche et qu'il est arrivé en ligne 0 
+            return True                                                 #renvoie True
+        elif get_color(pawn)==BLACK and indices_area[0]==7:             # si la couleur du pion est noire et qu'il est arrivé en ligne 7
+            return True                                                 #renvoie True
+        else:                                                           #sinon (si le pion n'est pas sur la derniere case du plateau)                               
+            return False                                                #renvoie False
+    else:                                                               #sinon (si la case entrée n'est pas un pion)
+        return False                                                    #renvoie False
+    
 def pawn_promotion(board: list[list[str]], area: str, promotion:str)->str | bool:
     """
     Reçoit un plateau, la case du pion a promouvoir et une lettre qui correspond à la pièce voulue 
@@ -84,17 +98,14 @@ def pawn_promotion(board: list[list[str]], area: str, promotion:str)->str | bool
     """
     indices_area=square_to_indices(area)                                #on recupere l'emplacement du pion
     pawn=board[indices_area[0]][indices_area[1]]                        #on recupere la valeur qui est sur cet emplacement
-    if pawn in ["p","P"]:                                               #si cette valeur est "p" (pion noir) ou "P" (pion blanc)
-        if get_color(pawn)==WHITE and indices_area[0]==0:               #si la couleur du pion est blanche et qu'il est arrivé en ligne 0 
-            board[indices_area[0]][indices_area[1]]=promotion.upper()   #on transforme le pion en pièce demandée
-            return pawn                                                 #on retourne le pion pour pouvoir proceder à l'annulation si besoin
-        elif get_color(pawn)==BLACK and indices_area[0]==7:             # si la couleur du pion est noire et qu'il est arrivé en ligne 7
-            board[indices_area[0]][indices_area[1]]=promotion.lower()   #on transforme le pion en la pièce demandée
-            return pawn                                                 #on retourne le pion pour pouvoir proceder à l'annulation si besoin
-    return False                                                        #si la valeur n'est pas "p" ou "P" ou si le pion n'est pas sur la derniere ligne, on retourne False
-
-    
-
+    if is_promotion(board, area):                                       #si il doit y avoir une promotion
+        if get_color(pawn)==WHITE:                                      #on regarde si la couleur du pion est blanhe
+            board[indices_area[0]][indices_area[1]]=promotion.upper()   #on met la promotion demandée en majuscule
+        else:                                                           #si la couleur du pion est noire
+            board[indices_area[0]][indices_area[1]]=promotion.lower()   #on met la promotion demandée en minuscule
+        return pawn                                                     #on retourne le pion d'origine en cas d'annulation
+    else:                                                               #sinon (si il n'y a pas de promotion a prevoir)
+        return False                                                    #on renvoie False
 
 
 if __name__=="__main__":

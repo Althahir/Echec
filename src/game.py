@@ -1,6 +1,6 @@
-from board import initial_position, board_to_string, square_to_indices, is_on_board
+from board import initial_position, board_to_string, square_to_indices, is_on_board, create_empty_board, BOARD_SIZE
 from move import make_move
-from rules import is_valid_move, get_legal_moves, is_checkmate, is_stalemate
+from rules import is_valid_move, get_legal_moves, is_checkmate, is_stalemate, pawn_promotion, is_valid_promotion
 from piece import get_color, WHITE, BLACK
 import os
 
@@ -74,6 +74,13 @@ def game (board: list[list[str]]):
             if is_valid_move(board, start, end, color):                                                 #si la case de depart et de destination sont valides
                 old_end=make_move(board, start, end)                                                    #on execute le deplacement en gardant l'ancien contenu de le case de destination          
                 is_valid_start=False                                                                    #on remet le booléén case de depart a invalide (pour pouvoir executer le coup suivant)
+                if is_valid_promotion(board, end):                                                          #si le coup joué a permis a un pion d'être promu
+                    input(f"Joueur {color_text} : Votre pion doit être promu!!\n"
+                    f"Veuillez indiquer une piéce qui remplacera le pion :\n"
+                    f"- D = Dame\n"
+                    f"- C = Cavalier\n"
+                    f"- F = Fou\n"
+                    f"- T = Tour")
                 is_valid_end=False                                                                      #on remet le booléén case de destination a invalide (idem)
                 clear_console()                                                                         #on nettoie l'invité de commande entre chaque coup joué
                 print(board_to_string(board))                                                           #on reimprime le plateau de jeu modifié pour le joueur suivant
@@ -89,5 +96,7 @@ def game (board: list[list[str]]):
                 break                                                                                   #on sort de la boucle
 
 if __name__ == "__main__":
-    board=initial_position()
+    # board=initial_position()
+    board=create_empty_board(BOARD_SIZE)
+    board[1][5]="P"
     game(board)
