@@ -10,7 +10,7 @@ def clear_console():
 
 def valid_write(case: str)->bool:
     """Prend une case saisie par l'utilisateur et renvoie True si elle est valide ou False si la saisi n'est pas valide ou hors plateau en indiquant l'erreur constatée a l'ecran"""
-    if  len(case)!=2:                                                       #si la saisie fait moins de deux caracteres
+    if  len(case)!=2:                                                       #si la saisie ne fait pas deux caracteres
         print("La case saisie doit avoir 2 caracteres (ex: 'a2', 'e4')")    #erreur signalée
         return False                                                        #renvoie False
     elif not case[0].isalpha():                                             #si le premier caractere n'est pas une lettre
@@ -28,12 +28,14 @@ def valid_write(case: str)->bool:
 
 
 def game(board: list[list[str]]):
-    """Fonction qui traite une partie. Elle reçoit le plateau et gére le deroulement de la partie"""
+    """Fonction qui  reçoit le plateau et gére le deroulement de la partie (alternance entre les joueurs, vérification des coups saisis, promotion, historique)"""
     color_list=[WHITE, BLACK]                                                                           #on prepare une liste qui comprend les 2 couleurs des joueurs
     end_game=False                                                                                      #on prepare un booléén sur False qui terminera la partie
     is_valid_start=False                                                                                #on prepare un booléén qui verifiera si la case de départ saisie est valide
     is_valid_end=False                                                                                  #on prépare un booléén qui verifiera si la case de destination saisie est valide
     promotion=""                                                                                        #on prépare une variable promotion qui servira en cas de promotion d'un pion
+    history=[]                                                                                          #on prepare une liste qui recevra l'historique des coups joués (tuple (start, end, old_end, pawn)
+    pawn=None                                                                                           #on prepare une variable pawn qui recevra un pion lors de promotion (None=aucune promotion)
     print(board_to_string(board))                                                                       #on imprime le plateau sur l'invite de commande
     while end_game==False:                                                                              #tant que le booléén de fin de partie est sur False
         for color in color_list:                                                                        #pour chaque couleur de la liste des 2 couleurs
@@ -66,7 +68,7 @@ def game(board: list[list[str]]):
                 if valid_write(end):                                                                    #si la saisie de la case de destination est valide   
                     indices_end=square_to_indices(end)                                                  #on recupere l'emplacement de la case de destination saisie par le joueur
                     if get_color(board[indices_end[0]][indices_end[1]])==color:                         #si la case de destination saisie par le joueur a déjà une piéce de sa couleur
-                        print(f"Joueur {color_text} : Cette case contient déjà un de vos pions.")       #on indique au joueur que sa case de destination est invalide
+                        print(f"Joueur {color_text} : Cette case contient déjà une de vos pièces.")     #on indique au joueur que sa case de destination est invalide
                     elif not is_valid_move(board, start, end, color):                                   #si la case de destination saisie par le joueur n'est pas accessible par sa piéce
                         print(f"Joueur {color_text} : Cette pièce ne peut pas être sur cette case.")    #on indique au joueur que cette case n'est pas accessible par la piéce choisie
                     else:                                                                               #sinon
@@ -84,11 +86,12 @@ def game(board: list[list[str]]):
                         f"- T = Tour\n")                                                                #T pour la tour
                     pawn=pawn_promotion(board, end, promotion)                                          #on promeut le pion en conservant l'ancien pion dans la variable pawn en cas d'annulation
                     promotion = ""                                                                      #on remet la variable promotion a son etat initial en cas de prochaine promotion
+                history.append((start,end,old_end,pawn))                                                #on ajoute a l'historique un tuple qui comprend la case de départ, d'arrivé, l'ancienne pièce de la case de destination et le pion
+                pawn=None                                                                               #on reinitialise la variable pawn 
                 is_valid_start=False                                                                    #on remet le booléén case de depart a invalide (pour pouvoir executer le coup suivant)
                 is_valid_end=False                                                                      #on remet le booléén case de destination a invalide (idem)
                 clear_console()                                                                         #on nettoie l'invité de commande entre chaque coup joué
                 print(board_to_string(board))                                                           #on reimprime le plateau de jeu modifié pour le joueur suivant
-                
             if is_checkmate(board, rival) :                                                             #si l'adversaire du joueur actuel est en echec et mat
                 print(f"Joueur {color_text} a gagné - ECHEC ET MAT! Bravo Joueur {color_text}")         #on annonce au joueur actuel qu'il a gagné
                 end_game=True                                                                           #on met la variable de fin de partie sur True pour arreter le jeu
