@@ -71,6 +71,32 @@ def is_stalemate(board: list[list[str]], color: str)->bool:
     """Reçoit un plateau et une couleur et retourne True si le roi est en pat sinon False"""
     return not is_attacked_king(board, color) and not has_legal_moves(board, color)
 
+def is_valid_promotion(promotion: str)->bool:
+    """Reçoit une lettre en parametre, si la lettre convient pour une promotion (D=Dame, F=Fou, C=Cavalier et T=Tour) renvoie True sinon renvoie False"""
+    promotion=promotion.upper()                 #on passe la lettre saisie par l'utilisateur en majuscule
+    return promotion in ["D","F","C","T"]       #si la lettre est un D, un F, un C ou un T on retourne True sinon False
+
+def pawn_promotion(board: list[list[str]], area: str, promotion:str)->str | bool:
+    """
+    Reçoit un plateau, la case du pion a promouvoir et une lettre qui correspond à la pièce voulue 
+    et change le pion en la pièce voulue quand il est sur la derniere ligne du plateau puis renvoie le pion pour pouvoir annuler le coup si besoin
+    ou renvoie False si la case ne contient pas un pion ou si elle n'est pas sur la dernière ligne
+    """
+    indices_area=square_to_indices(area)                                #on recupere l'emplacement du pion
+    pawn=board[indices_area[0]][indices_area[1]]                        #on recupere la valeur qui est sur cet emplacement
+    if pawn in ["p","P"]:                                               #si cette valeur est "p" (pion noir) ou "P" (pion blanc)
+        if get_color(pawn)==WHITE and indices_area[0]==0:               #si la couleur du pion est blanche et qu'il est arrivé en ligne 0 
+            board[indices_area[0]][indices_area[1]]=promotion.upper()   #on transforme le pion en pièce demandée
+            return pawn                                                 #on retourne le pion pour pouvoir proceder à l'annulation si besoin
+        elif get_color(pawn)==BLACK and indices_area[0]==7:             # si la couleur du pion est noire et qu'il est arrivé en ligne 7
+            board[indices_area[0]][indices_area[1]]=promotion.lower()   #on transforme le pion en la pièce demandée
+            return pawn                                                 #on retourne le pion pour pouvoir proceder à l'annulation si besoin
+    return False                                                        #si la valeur n'est pas "p" ou "P" ou si le pion n'est pas sur la derniere ligne, on retourne False
+
+    
+
+
+
 if __name__=="__main__":
     board=create_empty_board(BOARD_SIZE)
     board[0][7]="r"
@@ -83,5 +109,7 @@ if __name__=="__main__":
     print(board_to_string(board))
     # print(get_legal_moves(board, "e8"))
     # print(has_legal_moves(board, WHITE))
-    print(is_checkmate(board, BLACK))
+    # print(is_checkmate(board, BLACK))
+    print(pawn_promotion(board, "e8", "D"))
+    print(board_to_string(board))
 

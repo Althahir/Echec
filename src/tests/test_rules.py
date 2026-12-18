@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, pawn_promotion
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -188,3 +188,50 @@ class TestRules(unittest.TestCase):
         board[7][7]="T"
         board[7][0]="F"
         self.assertFalse(is_stalemate(board, BLACK))
+
+    def test_is_valid_promotion_queen(self):
+        """Vérifie que is_valid_promotion renvoie True si la promotion demandée est valide (est une lettre des promotion saisie en minuscule ou majuscule)"""
+        self.assertTrue(is_valid_promotion("D"))
+        self.assertTrue(is_valid_promotion("d"))
+        self.assertTrue(is_valid_promotion("C"))
+        self.assertTrue(is_valid_promotion("c"))
+        self.assertTrue(is_valid_promotion("F"))
+        self.assertTrue(is_valid_promotion("f"))
+        self.assertTrue(is_valid_promotion("T"))
+        self.assertTrue(is_valid_promotion("t"))
+
+    def test_is_valid_promotion_other(self):
+        """Vérifie que is_valid_promotion renvoie False si la promotion demandée n'est pas une lettre D, F, C ou T"""
+        self.assertFalse(is_valid_promotion("r"))
+
+    def test_pawn_promotion_last_row_white(self):
+        """Vérifie que pawn_promotion renvoie le pion blanc s'il est sur la derniere ligne du plateau et que la promotion est bien sur la case apres tratement de la fonction"""
+        board=create_empty_board(BOARD_SIZE)
+        board[0][7]="P"  
+        self.assertEqual(pawn_promotion(board, "h8", "D"),"P")
+        self.assertEqual(board[0][7],"D")
+
+    def test_pawn_promotion_last_row_black(self):
+        """Vérifie que pawn_promotion renvoie le pion noir s'il est sur la derniere ligne du plateau et que la promotion est bien sur la case apres tratement de la fonction"""
+        board=create_empty_board(BOARD_SIZE)
+        board[7][7]="p"  
+        self.assertEqual(pawn_promotion(board, "h1", "D"),"p")
+        self.assertEqual(board[7][7],"d")
+
+    def test_pawn_promotion_not_last_row(self):
+        """Vérifie que pawn_promotion renvoie False si le pion n'est pas sur la derniere ligne du plateau"""
+        board=create_empty_board(BOARD_SIZE)
+        board[1][7]="P"  
+        self.assertFalse(pawn_promotion(board, "h7", "D"))
+
+    def test_pawn_promotion_not_pawn(self):
+        """Vérifie que pawn_promotion renvoie False si la case ne contient pas un pion"""
+        board=create_empty_board(BOARD_SIZE)
+        board[0][7]="F"  
+        self.assertFalse(pawn_promotion(board, "h8", "D"))
+
+    def test_pawn_promotion_black_pawn_row_0(self):
+        """Vérifie que pawn_promotion renvoie False si la ligne 0 contient un pion noir (ne peut pas arriver en situation de jeu)"""
+        board=create_empty_board(BOARD_SIZE)
+        board[0][7]="p"  
+        self.assertFalse(pawn_promotion(board, "h8", "D"))
