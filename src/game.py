@@ -1,6 +1,6 @@
 from board import initial_position, board_to_string, square_to_indices, is_on_board
 from move import make_move, takeback
-from rules import is_valid_move, get_legal_moves, is_checkmate, is_stalemate, pawn_promotion, is_promotion, is_valid_promotion
+from rules import is_valid_move, get_legal_moves, is_checkmate, is_stalemate, pawn_promotion, is_promotion, is_valid_promotion, is_attacked_king
 from piece import get_color, WHITE, BLACK
 import os
 
@@ -103,17 +103,24 @@ def game(board: list[list[str]]):
                         f"- T = Tour\n")                                                                #T pour la tour
                     pawn=pawn_promotion(board, end, promotion)                                          #on promeut le pion en conservant l'ancien pion dans la variable pawn en cas d'annulation
                     promotion = ""                                                                      #on remet la variable promotion a son etat initial en cas de prochaine promotion
+                if is_checkmate(board, rival):                                                          #si l'adversaire est en echec et mat
+                    input(f"Joueur {color_text} : Vous avez mis Joueur {rival_text} en échec et mat!!\n"#On l'annonce au joueur en cours
+                          "BRAVO vous avez gagné. Appuyez sur 'Entrée' pour passer")                    #le joueur en cours doit appuyer sur 'Entrée' pour passer l'ecran                  
+                elif is_attacked_king(board, rival):                                                    #si le joueur en cours a mis l'adversaire en echec
+                    input(f"Joueur {color_text} : Vous avez mis Joueur {rival_text} en échec!\n"        #on l'annonce au joueur en cours
+                          "Appuyez sur la touche 'Entrée' pour passer")                                 #le joueur en cours doit appuyer sur 'Entrée' pour passe l'ecran
                 history.append((start,end,old_end,pawn))                                                #on ajoute a l'historique un tuple qui comprend la case de départ, d'arrivé, l'ancienne pièce de la case de destination et le pion
                 pawn=None                                                                               #on reinitialise la variable pawn 
                 is_valid_start=False                                                                    #on remet le booléén case de depart a invalide (pour pouvoir executer le coup suivant)
                 is_valid_end=False                                                                      #on remet le booléén case de destination a invalide (idem)
                 clear_console()                                                                         #on nettoie l'invité de commande entre chaque coup joué
-                print(board_to_string(board))                                                           #on reimprime le plateau de jeu modifié pour le joueur suivant
+                print(board_to_string(board))                                                           #on réimprime le plateau de jeu modifié
             if is_checkmate(board, rival) :                                                             #si l'adversaire du joueur actuel est en echec et mat
                 print(f"Joueur {color_text} a gagné - ECHEC ET MAT! Bravo Joueur {color_text}")         #on annonce au joueur actuel qu'il a gagné
                 end_game=True                                                                           #on met la variable de fin de partie sur True pour arreter le jeu
-                break                                                                                   #on sort de la boucle
-
+                break                                                                                   #on sort de la boucle                                                           
+            elif is_attacked_king(board, rival):                                                        #sinon, si l'adversaire est en échec
+                print(f"Joueur {rival_text}: Joueur {color_text} vous a mis en échec!")                 #on l'annonce au rival
             if is_stalemate(board, rival):                                                              #si l'adversaire du joueur actuel est en pat
                 print(f"PARTIE NULLE : Joueur {rival_text} est en pat! Bien joué")                      #on annonce la partie nulle
                 end_game=True                                                                           #on met la variable de fin de partie sur True pour arreter le jeu
