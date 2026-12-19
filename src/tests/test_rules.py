@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion, is_attacked_square
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -61,6 +61,26 @@ class TestRules(unittest.TestCase):
         """Vérifie que is_attacked_king renvoie True si le roi de la couleur demandée est accessible par un cavalier adverse même si des pions sont entre eux"""
         self.board[2][3]="C"
         self.assertTrue(is_attacked_king(self.board, BLACK))
+
+    def test_is_attacked_square_true(self):
+        """Vérifie que is_attacked_square renvoie True si la case est attaquable par un adversaire"""
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[6][6]="p"
+        self.assertTrue(is_attacked_square(board, "f1", WHITE))
+
+    def test_is_attacked_square_false(self):
+        """Vérifie que is_attacked_square renvoie False si la case n'est pas attaquable par un adversaire"""
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[6][6]="p"
+        self.assertFalse(is_attacked_square(board, "g1", WHITE))
+
+    def test_is_attacked_square_similar(self):
+        """Vérifie que is_attacked_square remet bien le plateau identique à avant son traitement quand il a fini"""
+        copy_board=copy.deepcopy(self.board)
+        is_attacked_square(self.board, "h8", BLACK)
+        self.assertEqual(self.board, copy_board)
 
     def test_get_legal_moves_bishop_stucked(self):
         """Vérifie que get_legal_moves sur un fou qui protége le roi ne peut aller nulle part"""

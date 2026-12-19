@@ -151,6 +151,7 @@ Les fichiers sont séparés par rôle. `board`, `piece`, `move` et `rules` ne fo
 |---|---|
 | `find_king(board, color)` | case du roi de cette couleur (`None` s'il n'y en a pas) |
 | `is_attacked_king(board, color)` | `True` si le roi de cette couleur est en échec |
+| `is_attacked_square(board, square, color)` | `True` si le roi de cette couleur serait en échec sur cette case (plateau inchangé) |
 | `get_legal_moves(board, square)` | coups possibles qui ne laissent pas son roi en échec |
 | `is_valid_move(board, start, end, color_player)` | `True` si le coup est permis à ce joueur |
 | `has_legal_moves(board, color)` | `True` s'il reste au moins un coup légal à ce joueur |

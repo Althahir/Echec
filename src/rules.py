@@ -27,6 +27,14 @@ def is_attacked_king(board: list[list[str]], color: str)->bool:
                     return True                                                 #on retourne True
     return False                                                                #si aucun attaquant trouvé on retourne False
 
+def is_attacked_square(board: list[list[str]], square: str, color:str)->bool:
+    """Reçoit un plateau, une case et une couleur et renvoie True si cette case est attaquable par une pièce adverse et False sinon"""
+    square_king=find_king(board, color)                 #on recherche la case du roi de la couleur donnée
+    old_piece=make_move(board, square_king, square)     #on place le roi de la couleur donnée sur la case donnée en conservant la pièce qui y etait dans 'old_piece'
+    attacked=is_attacked_king(board, color)             #on prepare une variable qui contient 'True' si cette case est attaquable et 'False' sinon
+    cancel_move(board, square_king, square, old_piece)  #on annule le mouvement en remettant ce que contenait cette case avant le changement
+    return attacked                                     #on retourne la valeur trouvée
+
 def get_legal_moves(board: list[list[str]], square: str)->list[str]:
     """Reçoit le plateau et une case et renvoie la liste des coups qui ne mettent pas le joueur en echec (plateau inchangé)"""
     legal_moves=[]                                      #on prepare une liste vide pour y enregistrer les coups legaux (qui ne mette pas le roi du joueur en echec)
@@ -109,18 +117,13 @@ def pawn_promotion(board: list[list[str]], area: str, promotion:str)->str | bool
 
 
 if __name__=="__main__":
-    board=create_empty_board(BOARD_SIZE)
-    board[0][7]="r"
-    board[1][0]="T"
-    board[7][6]="T"
-
-    # board=initial_position()
+    # board=create_empty_board(BOARD_SIZE)
+    board=initial_position()
     # board[1][3]='P'
-    # print(is_attacked_king(board, WHITE))
-    print(board_to_string(board))
     # print(get_legal_moves(board, "e8"))
     # print(has_legal_moves(board, WHITE))
     # print(is_checkmate(board, BLACK))
-    print(pawn_promotion(board, "e8", "D"))
+    # print(pawn_promotion(board, "e8", "D"))
+    print(is_attacked_square(board, "h1", WHITE))
     print(board_to_string(board))
 

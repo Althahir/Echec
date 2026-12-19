@@ -75,7 +75,7 @@ def game(board: list[list[str]]):
                             print(f"Joueur {color_text} : Cette case est vide.")                        #si le joueur choisi une case vide, on lui indique une erreur
                             continue                                                                    #on recommence la boucle
                         if get_color(board[indices_start[0]][indices_start[1]])!=color:                 #si la pièce n'est pas de la couleur du joueur
-                            print(f"Joueur {color_text} : Cette piéce est à votre adversaire.")         #on lui indique que la case saisie n'est pas valide (pièce adverse)
+                            print(f"Joueur {color_text} : Cette pièce est à votre adversaire.")         #on lui indique que la case saisie n'est pas valide (pièce adverse)
                         elif not get_legal_moves(board, start):                                         #si la pièce saisie n'a aucune destination possible
                             print(f"Joueur {color_text} : Cette pièce ne peut être mise nulle part.")   #on indique au joueur que cette pièce ne peut être mise nulle part
                         else:                                                                           #sinon 
@@ -90,10 +90,10 @@ def game(board: list[list[str]]):
                         break                                                                           #on sort de la boucle de selection de case de destination                                                                   
                     if valid_write(end):                                                                #si la saisie de la case de destination est valide   
                         indices_end=square_to_indices(end)                                              #on recupere l'emplacement de la case de destination saisie par le joueur
-                        if get_color(board[indices_end[0]][indices_end[1]])==color:                     #si la case de destination saisie par le joueur a déjà une piéce de sa couleur
+                        if get_color(board[indices_end[0]][indices_end[1]])==color:                     #si la case de destination saisie par le joueur a déjà une pièce de sa couleur
                             print(f"Joueur {color_text} : Cette case contient déjà une de vos pièces.") #on indique au joueur que sa case de destination est invalide
-                        elif not is_valid_move(board, start, end, color):                               #si la case de destination saisie par le joueur n'est pas accessible par sa piéce
-                            print(f"Joueur {color_text} : Cette pièce ne peut pas être sur cette case.")#on indique au joueur que cette case n'est pas accessible par la piéce choisie
+                        elif not is_valid_move(board, start, end, color):                               #si la case de destination saisie par le joueur n'est pas accessible par sa pièce
+                            print(f"Joueur {color_text} : Cette pièce ne peut pas être sur cette case.")#on indique au joueur que cette case n'est pas accessible par la pièce choisie
                         else:                                                                           #sinon
                             is_valid_end=True                                                           #on met la variable de validité de la saisie sur True pour sortir de la boucle
                 
@@ -102,7 +102,7 @@ def game(board: list[list[str]]):
                 if is_promotion(board, end):                                                            #si le coup joué a permis à un pion d'être promu
                     while not is_valid_promotion(promotion):                                            #tant que la saisie de la pièce voulue en promotion n'est pas valide
                         promotion=input(f"\nJoueur {color_text} : Votre pion doit être promu!!\n"       #on indique au joueur que son pion doit avoir une promotion
-                        f"Veuillez indiquer une piéce qui remplacera le pion :\n"                       #on lui propose les lettres qui correspondent a chaque pièce
+                        f"Veuillez indiquer une pièce qui remplacera le pion :\n"                       #on lui propose les lettres qui correspondent a chaque pièce
                         f"- D = Dame\n"                                                                 #D pour la dame
                         f"- C = Cavalier\n"                                                             #C pour le cavalier
                         f"- F = Fou\n"                                                                  #F pour le fou
