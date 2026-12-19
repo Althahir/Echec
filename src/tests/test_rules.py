@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion, is_attacked_square
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion, is_attacked_square, has_moved
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -279,3 +279,23 @@ class TestRules(unittest.TestCase):
         board=create_empty_board(BOARD_SIZE)
         board[0][7]="p"  
         self.assertFalse(pawn_promotion(board, "h8", "D"))
+
+    def test_has_moved_empty_history(self):
+        """Vérifie que has_moved renvoie False si l'historique est vide"""
+        history=[]
+        self.assertFalse(has_moved(history, "e3"))
+
+    def test_has_moved_start(self):
+        """Vérifie que has_moved renvoie True si il trouve la case en case de départ"""
+        history=[("g2", "g3", "." ,None)]
+        self.assertTrue(has_moved(history, "g2"))
+
+    def test_has_moved_end(self):
+        """Vérifie que has_moved renvoie True si il trouve la case en case d'arrivée"""
+        history=[("g2", "g3", "." ,None)]
+        self.assertTrue(has_moved(history, "g3"))
+
+    def test_has_moved_other_square(self):
+        """Vérifie que has_moved renvoie False si il trouve, dans l'historique, des cases qui ne sont pas celle demandée"""
+        history=[("g2", "g3", "." ,None)]
+        self.assertFalse(has_moved(history, "f2"))

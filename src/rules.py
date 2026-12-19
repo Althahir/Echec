@@ -71,6 +71,14 @@ def has_legal_moves(board: list[list[str]], color:str)->bool:
                     return True                             #on renvoie True
     return False                                            #sinon on renvoie False
 
+def has_moved(history: list[tuple], square: str)->bool:
+    """Reçoit un historique de jeu et une case et renvoie True si l'historique contient cette case et False sinon"""
+    for move in history:                        #pour chaque tuple qui est dans l'historique
+        start, end, old_end, pawn = move        #on le deballe dans 4 variables
+        if start == square or end == square:    #si la case correspond a ces variables
+            return True                         #on renvoie True
+    return False                                #sinon on renvoie False
+
 def is_checkmate(board: list[list[str]], color: str)->bool:
     """Reçoit un plateau et une couleur et retourne True si le roi de la couleur est en echec et mat sinon False"""
     return is_attacked_king(board, color) and not has_legal_moves(board, color)
