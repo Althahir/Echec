@@ -47,49 +47,55 @@ def game(board: list[list[str]]):
                 color_text="noir"                                                                       #on prepare une variable au nom de la couleur en français (noir)
                 rival=WHITE                                                                             #on prepare une variable de la couleur adverse (WHITE)
                 rival_text="blanc"                                                                      #on prepare une variable de la couleur de l'adversaire en français (blanc)
-            while not is_valid_start:                                                                   #tant que la case de depart saisie n'est pas valide
-                player_text=f"Joueur {color_text} : Quelle pièce voulez-vous jouer ?\n"                 #on prepare le texte de demande de mouvement au joueur
-                if len(history)>=2:                                                                     #si l'hitorique de jeu comprend au moins 2 coups
-                    player_text = player_text + "Pour annuler un coup, veuillez saisir 'Annuler'\n"     #on ajoute au texte la possibilité d'annuler le dernier coup            
-                start=str(input(player_text))                                                           #on demande au joueur quel pièce il veut jouer
-                start=start.lower()                                                                     #on transforme la saisie de la case de depart en minuscule
-                if start == 'annuler':                                                                  #si le joueur saisi le mot "annuler"
-                    if len(history)<2:                                                                  #si l'historique est inferieur a 2 coups joués (un blanc et un noir)
-                        print("Annulation impossible, pas assez de coup joués")                         #on affiche le message 'annulation impossible'
-                        continue                                                                        #puis on relance la boucle
-                    else:                                                                               #sinon (si l'historique contient au moins 2 coups joués)
-                        back=[]                                                                         #on créé une liste back qui contiendra les 2 tupes des 2 derniers coups joués
-                        back.append(history.pop())                                                      #on ajoute le dernier coup joué a la liste back et on le supprime de l'historique
-                        back.append(history.pop())                                                      #on ajoute l'avant dernier coup joué a la liste de back et on le supprime de l'historique
-                        takeback(board, back[0])                                                        #on lance la fonction takeback avec le premier tuple de la liste back
-                        takeback(board, back[1])                                                        #on lance la fonction takeback avec le second tuple de la liste back
-                        clear_console()                                                                 #on reinitialise l'invit de commande
-                        print(board_to_string(board))                                                   #on réaffiche le plateau de jeu
-                        print("Les 2 derniers coups ont étés annulés")                                  #on affiche un message de confirmation d'annulation
-                        continue                                                                        #on redemarre la boucle pour demandé au joueur un nouveau mouvement
-                if valid_write(start):                                                                  #si la saisie de la case de depart de l'utilisateur est valide (au format case)
-                    indices_start=square_to_indices(start)                                              #on récupere l'emplacement de la pièce sur le plateau
-                    if board[indices_start[0]][indices_start[1]]==".":                                  #si la case saisie est une case vide
-                        print(f"Joueur {color_text} : Cette case est vide.")                            #si le joueur choisi une case vide, on lui indique une erreur
-                        continue                                                                        #on recommence la boucle
-                    if get_color(board[indices_start[0]][indices_start[1]])!=color:                     #si la pièce n'est pas de la couleur du joueur
-                        print(f"Joueur {color_text} : Cette piéce est à votre adversaire.")             #on lui indique que la case saisie n'est pas valide (pièce adverse)
-                    elif not get_legal_moves(board, start):                                             #si la pièce saisie n'a aucune destination possible
-                        print(f"Joueur {color_text} : Cette pièce ne peut être mise nulle part.")       #on indique au joueur que cette pièce ne peut être mise nulle part
-                    else:                                                                               #sinon 
-                        is_valid_start=True                                                             #on met la variable de validité de la saisie sur True pour sortir de la boucle
+            while not is_valid_start and not is_valid_end:                                              #on prepare une boucle qui verifie que la pièce choisie et la destination sont valides (permet de pouvoir changer de piece apres selection)
+                while not is_valid_start:                                                               #tant que la case de depart saisie n'est pas valide
+                    player_text_start=f"Joueur {color_text} : Quelle pièce voulez-vous jouer ?\n"       #on prepare le texte de demande de mouvement au joueur
+                    if len(history)>=2:                                                                 #si l'hitorique de jeu comprend au moins 2 coups
+                        player_text_start=player_text_start+"Pour annuler un coup, "                    #on ajoute au texte la possibilité d'annuler le dernier coup
+                        "veuillez saisir 'Annuler'\n"                                                   #en tapant le mot 'Annuler'
+                    start=str(input(player_text_start))                                                 #on demande au joueur quel pièce il veut jouer
+                    start=start.lower()                                                                 #on transforme la saisie de la case de depart en minuscule
+                    if start == 'annuler':                                                              #si le joueur saisi le mot "annuler"
+                        if len(history)<2:                                                              #si l'historique est inferieur a 2 coups joués (un blanc et un noir)
+                            print("Annulation impossible, pas assez de coup joués")                     #on affiche le message 'annulation impossible'
+                            continue                                                                    #puis on relance la boucle
+                        else:                                                                           #sinon (si l'historique contient au moins 2 coups joués)
+                            back=[]                                                                     #on créé une liste back qui contiendra les 2 tupes des 2 derniers coups joués
+                            back.append(history.pop())                                                  #on ajoute le dernier coup joué a la liste back et on le supprime de l'historique
+                            back.append(history.pop())                                                  #on ajoute l'avant dernier coup joué a la liste de back et on le supprime de l'historique
+                            takeback(board, back[0])                                                    #on lance la fonction takeback avec le premier tuple de la liste back
+                            takeback(board, back[1])                                                    #on lance la fonction takeback avec le second tuple de la liste back
+                            clear_console()                                                             #on reinitialise l'invit de commande
+                            print(board_to_string(board))                                               #on réaffiche le plateau de jeu
+                            print("Les 2 derniers coups ont étés annulés")                              #on affiche un message de confirmation d'annulation
+                            continue                                                                    #on redemarre la boucle pour demandé au joueur un nouveau mouvement
+                    if valid_write(start):                                                              #si la saisie de la case de depart de l'utilisateur est valide (au format case)
+                        indices_start=square_to_indices(start)                                          #on récupere l'emplacement de la pièce sur le plateau
+                        if board[indices_start[0]][indices_start[1]]==".":                              #si la case saisie est une case vide
+                            print(f"Joueur {color_text} : Cette case est vide.")                        #si le joueur choisi une case vide, on lui indique une erreur
+                            continue                                                                    #on recommence la boucle
+                        if get_color(board[indices_start[0]][indices_start[1]])!=color:                 #si la pièce n'est pas de la couleur du joueur
+                            print(f"Joueur {color_text} : Cette piéce est à votre adversaire.")         #on lui indique que la case saisie n'est pas valide (pièce adverse)
+                        elif not get_legal_moves(board, start):                                         #si la pièce saisie n'a aucune destination possible
+                            print(f"Joueur {color_text} : Cette pièce ne peut être mise nulle part.")   #on indique au joueur que cette pièce ne peut être mise nulle part
+                        else:                                                                           #sinon 
+                            is_valid_start=True                                                         #on met la variable de validité de la saisie sur True pour sortir de la boucle
 
-            while is_valid_end==False:                                                                  #tant que la case de destination saisie par le joueur n'est pas valide
-                end=str(input(f"Joueur {color_text} : Où voulez-vous la mettre ?\n"))                   #on demande au joueur de saisir une case de destination
-                end=end.lower()                                                                         #on transforme la saisie de la case de destination en minuscule
-                if valid_write(end):                                                                    #si la saisie de la case de destination est valide   
-                    indices_end=square_to_indices(end)                                                  #on recupere l'emplacement de la case de destination saisie par le joueur
-                    if get_color(board[indices_end[0]][indices_end[1]])==color:                         #si la case de destination saisie par le joueur a déjà une piéce de sa couleur
-                        print(f"Joueur {color_text} : Cette case contient déjà une de vos pièces.")     #on indique au joueur que sa case de destination est invalide
-                    elif not is_valid_move(board, start, end, color):                                   #si la case de destination saisie par le joueur n'est pas accessible par sa piéce
-                        print(f"Joueur {color_text} : Cette pièce ne peut pas être sur cette case.")    #on indique au joueur que cette case n'est pas accessible par la piéce choisie
-                    else:                                                                               #sinon
-                        is_valid_end=True                                                               #on met la variable de validité de la saisie sur True pour sortir de la boucle
+                while is_valid_end==False:                                                              #tant que la case de destination saisie par le joueur n'est pas valide
+                    end=str(input(f"Joueur {color_text} : Où voulez-vous la mettre ?\n"                 #on demande au joueur de saisir une case de destination
+                                "Pour changer de pièce, tapez 'changer'\n"))                            #on propose au joueur de changer la selection de la pièce
+                    end=end.lower()                                                                     #on transforme la saisie de la case de destination en minuscule
+                    if end=="changer":                                                                  #si le joueur tape le mot 'changer'
+                        is_valid_start=False                                                            #on remet la variable d'entrée en False pour selectionner une nouvelle pièce
+                        break                                                                           #on sort de la boucle de selection de case de destination                                                                   
+                    if valid_write(end):                                                                #si la saisie de la case de destination est valide   
+                        indices_end=square_to_indices(end)                                              #on recupere l'emplacement de la case de destination saisie par le joueur
+                        if get_color(board[indices_end[0]][indices_end[1]])==color:                     #si la case de destination saisie par le joueur a déjà une piéce de sa couleur
+                            print(f"Joueur {color_text} : Cette case contient déjà une de vos pièces.") #on indique au joueur que sa case de destination est invalide
+                        elif not is_valid_move(board, start, end, color):                               #si la case de destination saisie par le joueur n'est pas accessible par sa piéce
+                            print(f"Joueur {color_text} : Cette pièce ne peut pas être sur cette case.")#on indique au joueur que cette case n'est pas accessible par la piéce choisie
+                        else:                                                                           #sinon
+                            is_valid_end=True                                                           #on met la variable de validité de la saisie sur True pour sortir de la boucle
                 
             if is_valid_move(board, start, end, color):                                                 #si la case de depart et de destination sont valides
                 old_end=make_move(board, start, end)                                                    #on execute le deplacement en gardant l'ancien contenu de le case de destination          
