@@ -1,6 +1,6 @@
 # Moteur de jeu d'échecs en Python
 
-TP2 B3-T1 « Algorithmique avancée en Python ».
+TP2 B3-T1 " Algorithmique avancée en Python ".
 
 Jeu d'échecs pour **deux joueurs humains**, dans le terminal.
 
@@ -37,12 +37,14 @@ Les majuscules sont acceptées (`E2` = `e2`).
 
 | Saisie | Quand | Effet |
 |---|---|---|
-| `annuler` | à la question « Quelle pièce voulez-vous jouer ? », dès que 2 coups ont été joués | annule les **2 derniers coups** (le sien et celui de l'adversaire) |
-| `changer` | à la question « Où voulez-vous la mettre ? » | revient au choix de la pièce |
+| `annuler` | à la question " Quelle pièce voulez-vous jouer ? ", dès que 2 coups ont été joués | annule les **2 derniers coups** (le sien et celui de l'adversaire) |
+| `changer` | à la question " Où voulez-vous la mettre ? " | revient au choix de la pièce |
 | `D`, `C`, `F`, `T` | quand un pion atteint la dernière rangée | promotion en Dame, Cavalier, Fou ou Tour |
 | `o` / `n` | en fin de partie | rejouer une partie ou quitter |
+| `pr` |(petit roque) Option qui n'est possible que lorsque le petit roque est possible | execute le petit roque |
+| `gr` |(grand roque) Option qui n'est possible que lorsque le grand roque est possible | execute le grand roque |
 
-L'énoncé demande d'« annuler le dernier coup ».
+L'énoncé demande d'" annuler le dernier coup ".
 
 Un joueur qui veut revenir sur **son** dernier coup doit forcément annuler aussi la réponse de l'adversaire qui l'a suivi. Sinon, ce serait à l'adversaire de taper `annuler` pour défaire le coup de l'autre. Annuler deux coups ramène donc le joueur à la position où il avait joué, et c'est de nouveau à lui de jouer.
 
@@ -63,6 +65,7 @@ Le programme ne plante pas sur une mauvaise saisie : il explique l'erreur et red
 - Plateau 8 × 8, position initiale, affichage avec symboles Unicode.
 - Prises : une pièce ne peut pas prendre une pièce de sa couleur, et les pièces qui glissent (tour, fou, dame) s'arrêtent sur la première pièce rencontrée.
 - Interdiction de jouer une pièce de l'adversaire.
+- Roque : ne peut être executé que lorsque le roi et la tour concernés n'ont jamais bougés, cases vides entre eux, roi pas en echec et cases traversées pas attaquées
 - **Interdiction de laisser son roi en échec**, y compris en déplaçant une pièce qui le protège.
 - Détection de l'échec, de l'**échec et mat** et du **pat** (partie nulle).
 - **Promotion** du pion (au choix : Dame, Tour, Fou, Cavalier).
@@ -145,6 +148,8 @@ Les fichiers sont séparés par rôle. `board`, `piece`, `move` et `rules` ne fo
 | `cancel_move(board, start, end, cancel)` | annule un coup joué avec `make_move` |
 | `takeback(board, move)` | annule un coup de l'historique, promotion et roque compris |
 
+CASTLING : dictionnaire qui contient les informations nécessaires a connaitre pour executer un petit ou grand roque.
+
 ### rules.py
 
 | Fonction | Rôle |
@@ -200,7 +205,6 @@ Les tests utilisent de petites positions préparées à la main sur un plateau v
 
 ## Limites connues
 
-- **Roque** : règles, déplacement et annulation faits et testés mais pas encore intégré dans la partie
 - **prise en passant** : pas encore implémenté.
 - **Affichage** : dans certains terminaux Windows, le pion noir ♟ s'affiche en emoji coloré au lieu d'un symbole simple. Les autres pièces s'affichent normalement.
 - L'annulation n'est proposée qu'à partir de 2 coups joués (voir plus haut pourquoi elle annule 2 coups).

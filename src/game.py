@@ -1,6 +1,6 @@
 from board import initial_position, board_to_string, square_to_indices, is_on_board
-from move import make_move, takeback
-from rules import is_valid_move, get_legal_moves, is_checkmate, is_stalemate, pawn_promotion, is_promotion, is_valid_promotion, is_attacked_king
+from move import make_move, takeback, CASTLING
+from rules import is_valid_move, get_legal_moves, is_checkmate, is_stalemate, pawn_promotion, is_promotion, is_valid_promotion, is_attacked_king, can_castle, make_castle
 from piece import get_color, WHITE, BLACK
 import os
 
@@ -40,6 +40,7 @@ def game(board: list[list[str]]):
     print(board_to_string(board))                                                                       #on imprime le plateau sur l'invite de commande
     while end_game==False:                                                                              #tant que le booléén de fin de partie est sur False
         for color in color_list:                                                                        #pour chaque couleur de la liste des 2 couleurs
+            castled=False                                                                               #on prepare un drapeau pour savoir si un roque est a faire
             if color == WHITE :                                                                         #si la couleur est blanche
                 color_text="blanc"                                                                      #on prepare une variable au nom de la couleur en français (blanc)
                 rival=BLACK                                                                             #on prepare une variable de la couleur adverse (BLACK)
@@ -52,8 +53,15 @@ def game(board: list[list[str]]):
                 while not is_valid_start:                                                               #tant que la case de depart saisie n'est pas valide
                     player_text_start=f"Joueur {color_text} : Quelle pièce voulez-vous jouer ?\n"       #on prepare le texte de demande de mouvement au joueur
                     if len(history)>=2:                                                                 #si l'hitorique de jeu comprend au moins 2 coups
-                        player_text_start=player_text_start+("Pour annuler un coup, "                    #on ajoute au texte la possibilité d'annuler le dernier coup
-                        "veuillez saisir 'Annuler'\n" )                                                  #en tapant le mot 'Annuler'
+                        player_text_start=player_text_start+("\nPour annuler un coup, "                 #on ajoute au texte la possibilité d'annuler le dernier coup
+                        "veuillez saisir 'Annuler'\n" )                                                 #en tapant le mot 'Annuler'
+                    dict_cast=CASTLING[color]                                                           #on créé la variable qui contiendra le dictionnaire de CASTLING
+                    if can_castle(board, history, color,"short"):                                       #si le petit roque est possible
+                        player_text_start=player_text_start + ("\nPour faire un petit roque, "          #on affiche un message au joueur
+                        "veuillez saisir 'pr'\n")                                                       #indiquant qu'il peut faire un petit roque
+                    if can_castle(board, history, color,"long"):                                        #si le grand roque est possible
+                        player_text_start=player_text_start + ("\nPour faire un grand roque, "          #on affiche un message au joueur 
+                        "veuillez saisir 'gr'\n")                                                       #indiquant qu'il peut faire un grand roque
                     start=str(input(player_text_start))                                                 #on demande au joueur quel pièce il veut jouer
                     start=start.lower()                                                                 #on transforme la saisie de la case de depart en minuscule
                     if start == 'annuler':                                                              #si le joueur saisi le mot "annuler"
@@ -70,6 +78,36 @@ def game(board: list[list[str]]):
                             print(board_to_string(board))                                               #on réaffiche le plateau de jeu
                             print("Les 2 derniers coups ont étés annulés")                              #on affiche un message de confirmation d'annulation
                             continue                                                                    #on redemarre la boucle pour demandé au joueur un nouveau mouvement
+                    if start=="pr":                                                                     #si le joueur a taper 'pr' (demande de petit roque)
+                         side="short"                                                                   #on créé une variable contenant 'petit' (pour petit roque)
+                         if can_castle(board, history, color, side):                                    #si le petit roque est possible
+                            make_castle(board, color, side)                                             #on met le petit roque en place
+                            history.append((dict_cast[side]["king_start"],                              #on enregistre dans l'historique le petit roque (manuellement car cas particulier - case de depart du roi)
+                                            dict_cast[side]["king_end"],                                #case d'arrivée du roi
+                                            ".",                                                        #la case d'arrivée du roi etait forcement vide ("." puisque le petit roque etait possible)
+                                            None))                                                      #aucune promotion                                                             
+                            castled=True                                                                #on met le drapeau du roque sur True
+                            is_valid_start=True                                                         #on considere que la saisie de case d'entrée du joueur est valide (pour ne pas lui redemander de jouer)
+                            is_valid_end=True                                                           #on considere que la saisie de case d'arrivée est valide (pour ne pas lui redemander de jouer)
+                            continue                                                                    #on sort de la boucle
+                         else:                                                                          #si le petit roque n'est pas possible
+                             print(f"\nJoueur {color_text} : "                                          #on indique au joueur avec un message 
+                                   "Vous ne pouvez pas faire de petit roque.\n")                        #'petit roque impossible'
+                    if start=="gr":                                                                     #si le joueur tape 'gr' (demande de grand roque)
+                        side="long"                                                                     #on créé une variable contenant 'grand' (pour grand roque)
+                        if can_castle(board, history, color, side):                                     #si le grand roque est possible
+                            make_castle(board, color, side)                                             #on met en place le grand roque
+                            history.append((dict_cast[side]["king_start"],                              #on ajoute dans l'historique les données (manuellement car cas exceptionnel - case de départ du roi)
+                                            dict_cast[side]["king_end"],                                #case d'arrivée du roi
+                                            ".",                                                        #on saisie le contenu de la case d'arrivée du roi avant traitement(qui etait forcement vide puisque grand roque possible)
+                                            None))                                                      #aucune promotion   
+                            castled=True                                                                #on met le drapeau du roque sur True
+                            is_valid_start=True                                                         #on considere la case d'entrée demander par le joueur comme valide (pour ne pas lui redemander de jouer)
+                            is_valid_end=True                                                           #on considere la case d'arrivée du joueur comme valide (pour ne pas lui redemander de jouer)
+                            continue                                                                    #on sort de la boucle
+                        else:                                                                           #sinon, si le grand roque n'est pas possible
+                            print(f"\nJoueur {color_text} : "                                           #on indique par un message au joueur
+                            "Vous ne pouvez pas faire de grand roque.\n")                               #'grand roque impossible'
                     if valid_write(start):                                                              #si la saisie de la case de depart de l'utilisateur est valide (au format case)
                         indices_start=square_to_indices(start)                                          #on récupere l'emplacement de la pièce sur le plateau
                         if board[indices_start[0]][indices_start[1]]==".":                              #si la case saisie est une case vide
@@ -98,7 +136,7 @@ def game(board: list[list[str]]):
                         else:                                                                           #sinon
                             is_valid_end=True                                                           #on met la variable de validité de la saisie sur True pour sortir de la boucle
                 
-            if is_valid_move(board, start, end, color):                                                 #si la case de depart et de destination sont valides
+            if not castled:                                                                             #si aucun roque n'a eu lieu sur ce coup
                 old_end=make_move(board, start, end)                                                    #on execute le deplacement en gardant l'ancien contenu de le case de destination          
                 if is_promotion(board, end):                                                            #si le coup joué a permis à un pion d'être promu
                     while not is_valid_promotion(promotion):                                            #tant que la saisie de la pièce voulue en promotion n'est pas valide
@@ -110,19 +148,20 @@ def game(board: list[list[str]]):
                         f"- T = Tour\n")                                                                #T pour la tour
                     pawn=pawn_promotion(board, end, promotion)                                          #on promeut le pion en conservant l'ancien pion dans la variable pawn en cas d'annulation
                     promotion = ""                                                                      #on remet la variable promotion a son etat initial en cas de prochaine promotion
-                if is_checkmate(board, rival):                                                          #si l'adversaire est en echec et mat
-                    print(board_to_string(board))                                                           #on affiche le plateau modifié
-                    input(f"Joueur {color_text} : Vous avez mis Joueur {rival_text} en échec et mat!!\n"#On l'annonce au joueur en cours
-                          "BRAVO vous avez gagné. Appuyez sur 'Entrée' pour passer")                    #le joueur en cours doit appuyer sur 'Entrée' pour passer l'ecran                  
-                elif is_attacked_king(board, rival):                                                    #si le joueur en cours a mis l'adversaire en echec
-                    input(f"Joueur {color_text} : Vous avez mis Joueur {rival_text} en échec!\n"        #on l'annonce au joueur en cours
-                          "Appuyez sur la touche 'Entrée' pour passer")                                 #le joueur en cours doit appuyer sur 'Entrée' pour passe l'ecran
+            if is_checkmate(board, rival):                                                              #si l'adversaire est en echec et mat
+                print(board_to_string(board))                                                           #on affiche le plateau modifié
+                input(f"Joueur {color_text} : Vous avez mis Joueur {rival_text} en échec et mat!!\n"    #On l'annonce au joueur en cours
+                      "BRAVO vous avez gagné. Appuyez sur 'Entrée' pour passer")                        #le joueur en cours doit appuyer sur 'Entrée' pour passer l'ecran                                  
+            elif is_attacked_king(board, rival):                                                        #si le joueur en cours a mis l'adversaire en echec
+                input(f"Joueur {color_text} : Vous avez mis Joueur {rival_text} en échec!\n"            #on l'annonce au joueur en cours
+                        "Appuyez sur la touche 'Entrée' pour passer")                                   #le joueur en cours doit appuyer sur 'Entrée' pour passe l'ecran
+            if not castled:                                                                             #si aucun roque n'a eu lieu sur ce coup
                 history.append((start,end,old_end,pawn))                                                #on ajoute a l'historique un tuple qui comprend la case de départ, d'arrivé, l'ancienne pièce de la case de destination et le pion
-                pawn=None                                                                               #on reinitialise la variable pawn 
-                is_valid_start=False                                                                    #on remet le booléén case de depart a invalide (pour pouvoir executer le coup suivant)
-                is_valid_end=False                                                                      #on remet le booléén case de destination a invalide (idem)
-                clear_console()                                                                         #on nettoie l'invité de commande entre chaque coup joué
-                print(board_to_string(board))                                                           #on réimprime le plateau de jeu modifié
+            pawn=None                                                                                   #on reinitialise la variable pawn 
+            is_valid_start=False                                                                        #on remet le booléén case de depart a invalide (pour pouvoir executer le coup suivant)
+            is_valid_end=False                                                                          #on remet le booléén case de destination a invalide (idem)
+            clear_console()                                                                             #on nettoie l'invité de commande entre chaque coup joué
+            print(board_to_string(board))                                                               #on réimprime le plateau de jeu modifié
             if is_checkmate(board, rival) :                                                             #si l'adversaire du joueur actuel est en echec et mat
                 clear_console()                                                                         #on nettoie l'invite de commande
                 print(board_to_string(board))                                                           #on affiche le plateau modifié
