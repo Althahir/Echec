@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion, is_attacked_square, has_moved
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion, is_attacked_square, has_moved, can_castle
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -81,6 +81,13 @@ class TestRules(unittest.TestCase):
         copy_board=copy.deepcopy(self.board)
         is_attacked_square(self.board, "h8", BLACK)
         self.assertEqual(self.board, copy_board)
+
+    def test_is_attacked_square_king(self):
+        """Vérifie que is_attacked_square fonctionne même quand la case donnée est celle du roi"""
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[2][4]="t"
+        self.assertTrue(is_attacked_square(board, "e1", WHITE))
 
     def test_get_legal_moves_bishop_stucked(self):
         """Vérifie que get_legal_moves sur un fou qui protége le roi ne peut aller nulle part"""
@@ -299,3 +306,86 @@ class TestRules(unittest.TestCase):
         """Vérifie que has_moved renvoie False si il trouve, dans l'historique, des cases qui ne sont pas celle demandée"""
         history=[("g2", "g3", "." ,None)]
         self.assertFalse(has_moved(history, "f2"))
+
+    def test_can_castle_initial_position(self):
+        """Vérifie que can_castle renvoie False quand les cases du fou et du cavalier ne sont pas vide et qu'un petit roque est demandé"""
+        history=[]
+        self.assertFalse(can_castle(self.board, history, WHITE, "short"))
+
+    def test_can_castle_white_short(self):
+        """Vérifie que can_castle renvoie True quand le petit roque est possible pour les blancs"""
+        history=[]
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[7][7]="T"
+        self.assertTrue(can_castle(board, history, WHITE, "short"))
+
+    def test_can_castle_white_long(self):
+        """Vérifie que can_castle renvoie True quand le grand roque est possible pour les blancs"""
+        history=[]
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[7][0]="T"
+        self.assertTrue(can_castle(board, history, WHITE, "long"))
+
+    def test_can_castle_black_short(self):
+        """Vérifie que can_castle renvoie True quand le petit roque est possible pour les noirs"""
+        history=[]
+        board=create_empty_board(BOARD_SIZE)
+        board[0][4]="r"
+        board[0][7]="t"
+        self.assertTrue(can_castle(board, history, BLACK, "short"))
+
+    def test_can_castle_black_long(self):
+        """Vérifie que can_castle renvoie True quand le grand roque est possible pour les noirs"""
+        history=[]
+        board=create_empty_board(BOARD_SIZE)
+        board[0][4]="r"
+        board[0][0]="t"
+        self.assertTrue(can_castle(board, history, BLACK, "long"))
+
+    def test_can_castle_rook_moved(self):
+        """Vérifie que can_castle renvoie False quand un roque est demandé mais que la tour a bougé"""
+        history=[("h1", "h2", ".", None), ("h2", "h1", ".", None)]
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[7][7]="T"
+        self.assertFalse(can_castle(board, history, WHITE, "short"))
+
+    def test_can_castle_king_moved(self):
+        """Vérifie que can_castle renvoie False quand un roque est demandé mais que le roi a bougé"""
+        history=[("e1", "e2", ".", None), ("e2", "e1", ".", None)]
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[7][7]="T"
+        self.assertFalse(can_castle(board, history, WHITE, "short"))
+
+    def test_can_castle_attacked_square(self):
+        """Vérifie que can_castle renvoie False quand les cases 'safe' du dictionnaire sont attaqaubles"""
+        history=[]
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[7][7]="T"
+        board[2][5]="t"
+        self.assertFalse(can_castle(board, history, WHITE, "short"))
+
+    def test_can_castle_in_check(self):
+        """Vérifie que can_castle renvoie False quand un roque est demandé mais que le roi est en echec"""
+        history=[]
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[7][7]="T"
+        board[2][4]="t"
+        self.assertFalse(can_castle(board, history, WHITE, "short"))
+
+    def test_can_castle_b1_attacked(self):
+        """
+        Vérifie que can_castle renvoie True quand une case du dict 'empty' est bien vide mais attaquable par un adversaire
+        (b1 peut être attaqué puisque le roi va de e1 en c1 et ne passe donc pas par b1)
+        """
+        history=[]
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[7][0]="T"
+        board[2][1]="t"
+        self.assertTrue(can_castle(board, history, WHITE, "long"))

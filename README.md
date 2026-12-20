@@ -161,6 +161,7 @@ Les fichiers sont séparés par rôle. `board`, `piece`, `move` et `rules` ne fo
 | `is_promotion(board, area)` | `True` si un pion est arrivé sur la dernière rangée |
 | `pawn_promotion(board, area, promotion)` | remplace le pion par la pièce choisie et renvoie le pion d'origine |
 | `has_moved(history, square)`| `True` si une pièce est partie de cette case ou arrivée dessus |
+| `can_castle(board, history, color, side)`|`True` si le roque demandé est permis |
 
 ### game.py et main.py
 
@@ -182,14 +183,14 @@ cd src
 python -m unittest discover -s tests
 ```
 
-**112 tests**, tous au vert :
+**123 tests**, tous au vert :
 
 | Fichier | Tests | Ce qui est testé |
 |---|---|---|
 | `test_board.py` | 7 | plateau vide, position initiale, affichage, conversions de coordonnées, bords du plateau |
 | `test_piece.py` | 2 | couleur d'une pièce, pièces ennemies |
 | `test_move.py` | 45 | déplacements des 6 pièces (plateau vide, obstacle ami, obstacle ennemi, bords), aiguillage `get_possible_moves`, jouer et annuler un coup |
-| `test_rules.py` | 47 | recherche du roi, échec, case attaquée, coups légaux, coup valide, mat, pat, promotion, verification historique |
+| `test_rules.py` | 57 | recherche du roi, échec, case attaquée, coups légaux, coup valide, mat, pat, promotion, verification historique, roque |
 | `test_game.py` | 11 | validation des saisies (`valid_write`) |
 
 Les tests utilisent de petites positions préparées à la main sur un plateau vide, pour vérifier une seule règle à la fois.

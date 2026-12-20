@@ -169,8 +169,10 @@ def move_knight(board: list[list], square: str)->list[str]:
 
 
 if __name__ == "__main__":
-    # board=create_empty_board(BOARD_SIZE)
-    board=initial_position()
+    board=create_empty_board(BOARD_SIZE)
+    board[7][4]="R"
+    board[7][7]="T"
+    # board=initial_position()
     # board[6][6]="p"
     # print(move_pawn(board, "g2"))
     # board[0][7]="r"

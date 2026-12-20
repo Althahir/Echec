@@ -2,6 +2,43 @@ from piece import get_color, is_enemy, WHITE, BLACK
 from board import initial_position, indices_to_square, square_to_indices, create_empty_board, board_to_string, BOARD_SIZE
 from move import get_possible_moves, make_move, cancel_move
 
+CASTLING={                                          #données des 4 roques : CASTLING[couleur][côté][information]
+    WHITE: {                                        #roques des blancs
+        "short": {"king_start": "e1",               #petit roque : case de départ du roi
+                  "king_end": "g1",                 #case d'arrivée du roi
+                  "rook_start": "h1",               #case de départ de la tour
+                  "rook_end": "f1",                 #case d'arrivée de la tour
+                  "empty": ["f1", "g1"],            #cases qui doivent être vides
+                  "safe": ["e1", "f1", "g1"]        #cases qui ne doivent pas être attaquées
+                  }, 
+        "long": {"king_start": "e1",                #grand roque : case du départ du roi
+                 "king_end": "c1",                  #case d'arrivée du roi
+                 "rook_start": "a1",                #case de départ de la tour
+                 "rook_end": "d1",                  #case d'arrivée de la tour
+                 "empty": ["b1", "c1", "d1"],       #cases qui foivent etre vides
+                 "safe": ["e1", "d1", "c1"]         #cases qui ne doivent pas être attaquées
+        }
+    },
+    BLACK: {                                        #roques des noirs
+        "short": {"king_start": "e8",               #petit roque : case de départ du roi
+                  "king_end": "g8",                 #case d'arrivée du roi
+                  "rook_start": "h8",               #case de départ de la tour
+                  "rook_end": "f8",                 #case d'arrivée de la tour
+                  "empty": ["f8", "g8"],            #cases qui doivent être vides
+                  "safe": ["e8", "f8", "g8"]        #cases qui ne doivent pas être attaquées
+                  }, 
+        "long": {"king_start": "e8",                #grand roque : case du départ du roi
+                 "king_end": "c8",                  #case d'arrivée du roi
+                 "rook_start": "a8",                #case de départ de la tour
+                 "rook_end": "d8",                  #case d'arrivée de la tour
+                 "empty": ["b8", "c8", "d8"],       #cases qui doivent etre vides
+                 "safe": ["e8", "d8", "c8"]         #cases qui ne doivent pas être attaquées
+        }
+    }
+         
+
+}
+
 def find_king(board: list[list[str]], color: str)->str | None:
     """Reçoit un plateau et une couleur et renvoie l'emplacement du roi de cette couleur (renvoie None si aucun roi de cette couleur sur le plateau)"""
     for col in range (BOARD_SIZE):                              #pour chaque colonne du plateau
@@ -29,11 +66,13 @@ def is_attacked_king(board: list[list[str]], color: str)->bool:
 
 def is_attacked_square(board: list[list[str]], square: str, color:str)->bool:
     """Reçoit un plateau, une case et une couleur et renvoie True si cette case est attaquable par une pièce adverse et False sinon"""
-    square_king=find_king(board, color)                 #on recherche la case du roi de la couleur donnée
-    old_piece=make_move(board, square_king, square)     #on place le roi de la couleur donnée sur la case donnée en conservant la pièce qui y etait dans 'old_piece'
-    attacked=is_attacked_king(board, color)             #on prepare une variable qui contient 'True' si cette case est attaquable et 'False' sinon
-    cancel_move(board, square_king, square, old_piece)  #on annule le mouvement en remettant ce que contenait cette case avant le changement
-    return attacked                                     #on retourne la valeur trouvée
+    square_king=find_king(board, color)                   #on recherche la case du roi de la couleur donnée
+    if square_king != square:                             #si la case demandée n'est pas celle du roi
+        old_piece=make_move(board, square_king, square)   #on place le roi de la couleur donnée sur la case donnée en conservant la pièce qui y etait dans 'old_piece'
+    attacked=is_attacked_king(board, color)               #on prepare une variable qui contient 'True' si cette case est attaquable et 'False' sinon
+    if square_king != square:                             #si la case demandée n'est pas celle du roi
+        cancel_move(board, square_king, square, old_piece)#on annule le mouvement en remettant ce que contenait cette case avant le changement
+    return attacked                                       #on retourne la valeur trouvée
 
 def get_legal_moves(board: list[list[str]], square: str)->list[str]:
     """Reçoit le plateau et une case et renvoie la liste des coups qui ne mettent pas le joueur en echec (plateau inchangé)"""
@@ -123,6 +162,22 @@ def pawn_promotion(board: list[list[str]], area: str, promotion:str)->str | bool
     else:                                                               #sinon (si il n'y a pas de promotion a prevoir)
         return False                                                    #on renvoie False
 
+def can_castle(board: list[list[str]], history: list[tuple], color: str, side: str)-> bool:
+    """Reçoit un plateau et l'historique de jeu et renvoie True si le roque est possible et False sinon"""
+    dictionnary=CASTLING[color][side]                                   #on créé une variable qui contient le dictionnaire de roque
+    if (has_moved(history, dictionnary["king_start"]) or                #si l'emplacement du roi est enregistré dans l'historique
+        has_moved(history, dictionnary["rook_start"])):                 #ou si l'emplacement de la tour est enregistré dans l'inventaire
+        return False                                                    #on retourne False
+    
+    for square_empty in dictionnary["empty"]:                           #pour chaque case du dict 'empty'
+        indices_square_empty=square_to_indices(square_empty)            #on recupere ses indices sur le plateau
+        if board[indices_square_empty[0]][indices_square_empty[1]]!=".":#on regarde si ces indices de plateau sont des cases non vides
+            return False                                                #si c'est le cas on retourne False
+
+    for square_safe in dictionnary["safe"]:                             #pour chaque case du dict 'safe'
+        if is_attacked_square(board, square_safe, color):               #si ces cases sont attaquables a un adversaire
+            return False                                                #on retourne False
+    return True                                                         #sinon on retourne True
 
 if __name__=="__main__":
     # board=create_empty_board(BOARD_SIZE)
