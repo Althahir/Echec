@@ -1,11 +1,46 @@
 from board import board_to_string, square_to_indices, indices_to_square, create_empty_board, is_on_board, initial_position, BOARD_SIZE
-from piece import is_enemy, get_color
+from piece import is_enemy, get_color, WHITE, BLACK
 
 DIRECTION_ROOK=[(+1,0),(-1,0),(0,+1),(0,-1)]                                       #on crée une liste qui indique toutes les directions possibles pour la tour(bas, haut, droite, gauche)
 DIRECTION_BISHOP=[(+1,-1),(-1,-1),(+1,+1),(-1,+1)]                                 #on crée une liste qui indique toutes les directions possibles pour le fou(diagonale bas gauche, diag haut gauche, bas droite et diag haut droite)
 DIRECTION_QUEEN=DIRECTION_ROOK + DIRECTION_BISHOP                                  #on créé la liste de direction de la dame (direction du fou + direction de la tour)
 DIRECTION_KING=DIRECTION_QUEEN                                                     #on créé la liste de direction du roi (identique a la liste de direction de la dame mais n'avance que d'un pas grace à step_move)
 DIRECTION_KNIGHT=[(+2,+1),(+2,-1),(-2,+1),(-2,-1),(+1,+2),(+1,-2),(-1,+2),(-1,-2)] #on créé la liste de direction du cavalier
+
+CASTLING={                                          #données des 4 roques : CASTLING[couleur][côté][information]
+    WHITE: {                                        #roques des blancs
+        "short": {"king_start": "e1",               #petit roque : case de départ du roi
+                  "king_end": "g1",                 #case d'arrivée du roi
+                  "rook_start": "h1",               #case de départ de la tour
+                  "rook_end": "f1",                 #case d'arrivée de la tour
+                  "empty": ["f1", "g1"],            #cases qui doivent être vides
+                  "safe": ["e1", "f1", "g1"]        #cases qui ne doivent pas être attaquées
+                  }, 
+        "long": {"king_start": "e1",                #grand roque : case du départ du roi
+                 "king_end": "c1",                  #case d'arrivée du roi
+                 "rook_start": "a1",                #case de départ de la tour
+                 "rook_end": "d1",                  #case d'arrivée de la tour
+                 "empty": ["b1", "c1", "d1"],       #cases qui foivent etre vides
+                 "safe": ["e1", "d1", "c1"]         #cases qui ne doivent pas être attaquées
+        }
+    },
+    BLACK: {                                        #roques des noirs
+        "short": {"king_start": "e8",               #petit roque : case de départ du roi
+                  "king_end": "g8",                 #case d'arrivée du roi
+                  "rook_start": "h8",               #case de départ de la tour
+                  "rook_end": "f8",                 #case d'arrivée de la tour
+                  "empty": ["f8", "g8"],            #cases qui doivent être vides
+                  "safe": ["e8", "f8", "g8"]        #cases qui ne doivent pas être attaquées
+                  }, 
+        "long": {"king_start": "e8",                #grand roque : case du départ du roi
+                 "king_end": "c8",                  #case d'arrivée du roi
+                 "rook_start": "a8",                #case de départ de la tour
+                 "rook_end": "d8",                  #case d'arrivée de la tour
+                 "empty": ["b8", "c8", "d8"],       #cases qui doivent etre vides
+                 "safe": ["e8", "d8", "c8"]         #cases qui ne doivent pas être attaquées
+        }
+    }
+}
 
 def slide_move(board: list[list], square: str, direction: list)->list[str]:
     """
@@ -125,12 +160,27 @@ def cancel_move(board: list[list[str]], start: str, end:str, cancel:str)->None:
 def takeback(board: list[list[str]], move:tuple)->None:
     """
     Reçoit un plateau et un tuple contenant la case de depart, la case d'arrivée, le contenu de la case d'arrivée avant le coup joué 
-    et la valeur du pion avant promotion s'il y a eu promotion (pion blanc ou noir). Remet le plateau comme il l'etait avant le coup joué"""
+    et la valeur du pion avant promotion s'il y a eu promotion (pion blanc ou noir). Remet le plateau comme il l'etait avant le coup joué
+    (prend en compte un roque joué dans les derniers mouvements)
+    """
     start, end, old_end, pawn=move                                          #on debale le contenu du tuple reçu dans les 4 variables
+    indices_end=square_to_indices(end)                                      #on recherche les indices de la case de destination sur le plateau  
+    indices_start=square_to_indices(start)                                  #on recherche les indices de la case de depart
+    castle=False                                                            #on prepare un drapeau pour savoir si le dernier coup est un roque
     if pawn is not None:                                                    #s'il y a eu la promotion d'un pion (None = aucune promotion)
-        indices_end=square_to_indices(end)                                  #on recherche les indices de la case de destination sur le plateau  
         board[indices_end[0]][indices_end[1]]=pawn                          #on remet sur la case de fin du plateau le pion qui existait avant promotion
     cancel_move(board, start, end, old_end)                                 #raméne la pièce sur la case de départ et remet sur la case d'arrivée ce qu'il y avait avant le coup joué (y compris une pièce prise)
+    if board[indices_start[0]][indices_start[1]].lower()=="r":              #si la case de depart contient un roi (noir ou blanc)
+        color=get_color(board[indices_start[0]][indices_start[1]])          #on recupere la couleur de ce roi
+        if indices_end[1] == indices_start[1] + 2:                          #si la colonne de la case de fin est egale a la colonne de la case de debut + 2 
+            side="short"                                                    #on enregistre que le roque demandé est un petit
+            castle=True                                                     #on met le drapeau roque sur True
+        elif indices_end[1] == indices_start[1] - 2:                        #sinon, si la colonne de fin est egale a la colonne de debut - 2
+            side="long"                                                     #on enregistre que le roque demandé est un grand
+            castle=True                                                     #on met le drapeau roque sur True
+    if castle:                                                              #si le drapeau roque est sur True
+        dictionnaire=CASTLING[color][side]                                  #on créé une variable dictionnaire qui contiendra CASTLING
+        make_move(board, dictionnaire["rook_end"],dictionnaire["rook_start"])#on fait un deplacement supplementaire pour remettre la tour a sa place
 
 def move_rook(board: list[list], square: str)->list[str]:
     """

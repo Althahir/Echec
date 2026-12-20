@@ -36,6 +36,7 @@ def game(board: list[list[str]]):
     promotion=""                                                                                        #on prépare une variable promotion qui servira en cas de promotion d'un pion
     history=[]                                                                                          #on prepare une liste qui recevra l'historique des coups joués (tuple (start, end, old_end, pawn)
     pawn=None                                                                                           #on prepare une variable pawn qui recevra un pion lors de promotion (None=aucune promotion)
+    clear_console()                                                                                     #on nettoie l'invite de commande avant le demarrage
     print(board_to_string(board))                                                                       #on imprime le plateau sur l'invite de commande
     while end_game==False:                                                                              #tant que le booléén de fin de partie est sur False
         for color in color_list:                                                                        #pour chaque couleur de la liste des 2 couleurs
@@ -51,8 +52,8 @@ def game(board: list[list[str]]):
                 while not is_valid_start:                                                               #tant que la case de depart saisie n'est pas valide
                     player_text_start=f"Joueur {color_text} : Quelle pièce voulez-vous jouer ?\n"       #on prepare le texte de demande de mouvement au joueur
                     if len(history)>=2:                                                                 #si l'hitorique de jeu comprend au moins 2 coups
-                        player_text_start=player_text_start+"Pour annuler un coup, "                    #on ajoute au texte la possibilité d'annuler le dernier coup
-                        "veuillez saisir 'Annuler'\n"                                                   #en tapant le mot 'Annuler'
+                        player_text_start=player_text_start+("Pour annuler un coup, "                    #on ajoute au texte la possibilité d'annuler le dernier coup
+                        "veuillez saisir 'Annuler'\n" )                                                  #en tapant le mot 'Annuler'
                     start=str(input(player_text_start))                                                 #on demande au joueur quel pièce il veut jouer
                     start=start.lower()                                                                 #on transforme la saisie de la case de depart en minuscule
                     if start == 'annuler':                                                              #si le joueur saisi le mot "annuler"
@@ -110,6 +111,7 @@ def game(board: list[list[str]]):
                     pawn=pawn_promotion(board, end, promotion)                                          #on promeut le pion en conservant l'ancien pion dans la variable pawn en cas d'annulation
                     promotion = ""                                                                      #on remet la variable promotion a son etat initial en cas de prochaine promotion
                 if is_checkmate(board, rival):                                                          #si l'adversaire est en echec et mat
+                    print(board_to_string(board))                                                           #on affiche le plateau modifié
                     input(f"Joueur {color_text} : Vous avez mis Joueur {rival_text} en échec et mat!!\n"#On l'annonce au joueur en cours
                           "BRAVO vous avez gagné. Appuyez sur 'Entrée' pour passer")                    #le joueur en cours doit appuyer sur 'Entrée' pour passer l'ecran                  
                 elif is_attacked_king(board, rival):                                                    #si le joueur en cours a mis l'adversaire en echec
@@ -122,12 +124,16 @@ def game(board: list[list[str]]):
                 clear_console()                                                                         #on nettoie l'invité de commande entre chaque coup joué
                 print(board_to_string(board))                                                           #on réimprime le plateau de jeu modifié
             if is_checkmate(board, rival) :                                                             #si l'adversaire du joueur actuel est en echec et mat
+                clear_console()                                                                         #on nettoie l'invite de commande
+                print(board_to_string(board))                                                           #on affiche le plateau modifié
                 print(f"Joueur {color_text} a gagné - ECHEC ET MAT! Bravo Joueur {color_text}")         #on annonce au joueur actuel qu'il a gagné
                 end_game=True                                                                           #on met la variable de fin de partie sur True pour arreter le jeu
                 break                                                                                   #on sort de la boucle                                                           
             elif is_attacked_king(board, rival):                                                        #sinon, si l'adversaire est en échec
                 print(f"Joueur {rival_text}: Joueur {color_text} vous a mis en échec!")                 #on l'annonce au rival
             if is_stalemate(board, rival):                                                              #si l'adversaire du joueur actuel est en pat
+                clear_console()                                                                         #on nettoie l'invite de commande
+                print(board_to_string(board))                                                           #on affiche le plateau modifié
                 print(f"PARTIE NULLE : Joueur {rival_text} est en pat! Bien joué")                      #on annonce la partie nulle
                 end_game=True                                                                           #on met la variable de fin de partie sur True pour arreter le jeu
                 break                                                                                   #on sort de la boucle

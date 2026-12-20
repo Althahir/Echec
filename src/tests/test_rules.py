@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion, is_attacked_square, has_moved, can_castle
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion, is_attacked_square, has_moved, can_castle, make_castle
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -389,3 +389,25 @@ class TestRules(unittest.TestCase):
         board[7][0]="T"
         board[2][1]="t"
         self.assertTrue(can_castle(board, history, WHITE, "long"))
+
+    def test_make_castle_short(self):
+        """Vérifie que make_castle deplace le roi et la tour sur les bonnes cases dans un petit roque"""
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[7][7]="T"
+        make_castle(board, WHITE, "short")
+        self.assertEqual(board[7][4],".")
+        self.assertEqual(board[7][7],".")
+        self.assertEqual(board[7][6],"R")
+        self.assertEqual(board[7][5],"T")
+
+    def test_make_castle_long(self):
+        """Vérifie que make_castle deplace le roi et la tour sur les bonnes cases dans un grand roque"""
+        board=create_empty_board(BOARD_SIZE)
+        board[7][4]="R"
+        board[7][0]="T"
+        make_castle(board, WHITE, "long")
+        self.assertEqual(board[7][4],".")
+        self.assertEqual(board[7][0],".")
+        self.assertEqual(board[7][2],"R")
+        self.assertEqual(board[7][3],"T")

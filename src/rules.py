@@ -1,44 +1,6 @@
 from piece import get_color, is_enemy, WHITE, BLACK
 from board import initial_position, indices_to_square, square_to_indices, create_empty_board, board_to_string, BOARD_SIZE
-from move import get_possible_moves, make_move, cancel_move
-
-CASTLING={                                          #données des 4 roques : CASTLING[couleur][côté][information]
-    WHITE: {                                        #roques des blancs
-        "short": {"king_start": "e1",               #petit roque : case de départ du roi
-                  "king_end": "g1",                 #case d'arrivée du roi
-                  "rook_start": "h1",               #case de départ de la tour
-                  "rook_end": "f1",                 #case d'arrivée de la tour
-                  "empty": ["f1", "g1"],            #cases qui doivent être vides
-                  "safe": ["e1", "f1", "g1"]        #cases qui ne doivent pas être attaquées
-                  }, 
-        "long": {"king_start": "e1",                #grand roque : case du départ du roi
-                 "king_end": "c1",                  #case d'arrivée du roi
-                 "rook_start": "a1",                #case de départ de la tour
-                 "rook_end": "d1",                  #case d'arrivée de la tour
-                 "empty": ["b1", "c1", "d1"],       #cases qui foivent etre vides
-                 "safe": ["e1", "d1", "c1"]         #cases qui ne doivent pas être attaquées
-        }
-    },
-    BLACK: {                                        #roques des noirs
-        "short": {"king_start": "e8",               #petit roque : case de départ du roi
-                  "king_end": "g8",                 #case d'arrivée du roi
-                  "rook_start": "h8",               #case de départ de la tour
-                  "rook_end": "f8",                 #case d'arrivée de la tour
-                  "empty": ["f8", "g8"],            #cases qui doivent être vides
-                  "safe": ["e8", "f8", "g8"]        #cases qui ne doivent pas être attaquées
-                  }, 
-        "long": {"king_start": "e8",                #grand roque : case du départ du roi
-                 "king_end": "c8",                  #case d'arrivée du roi
-                 "rook_start": "a8",                #case de départ de la tour
-                 "rook_end": "d8",                  #case d'arrivée de la tour
-                 "empty": ["b8", "c8", "d8"],       #cases qui doivent etre vides
-                 "safe": ["e8", "d8", "c8"]         #cases qui ne doivent pas être attaquées
-        }
-    }
-         
-
-}
-
+from move import get_possible_moves, make_move, cancel_move, CASTLING
 def find_king(board: list[list[str]], color: str)->str | None:
     """Reçoit un plateau et une couleur et renvoie l'emplacement du roi de cette couleur (renvoie None si aucun roi de cette couleur sur le plateau)"""
     for col in range (BOARD_SIZE):                              #pour chaque colonne du plateau
@@ -179,14 +141,23 @@ def can_castle(board: list[list[str]], history: list[tuple], color: str, side: s
             return False                                                #on retourne False
     return True                                                         #sinon on retourne True
 
+def make_castle(board: list[list[str]], color: str, side: str)->None:
+    """Reçoit le plateau, la couleur et la taille du roque et deplace la tour et le roi concerné"""
+    dictionnaire=CASTLING[color][side]                                      #on créé une variable qui contient le dictionnaire de roque
+    make_move(board, dictionnaire["king_start"], dictionnaire["king_end"])  #on deplace le roi sur sa case en fonction du roque choisi
+    make_move(board, dictionnaire["rook_start"], dictionnaire["rook_end"])  #on deplace la tour sur sa case en fonction du roque choisi
+
 if __name__=="__main__":
     # board=create_empty_board(BOARD_SIZE)
     board=initial_position()
+    board[7][5]="."
+    board[7][6]="."
     # board[1][3]='P'
     # print(get_legal_moves(board, "e8"))
     # print(has_legal_moves(board, WHITE))
     # print(is_checkmate(board, BLACK))
     # print(pawn_promotion(board, "e8", "D"))
-    print(is_attacked_square(board, "h1", WHITE))
+    # print(is_attacked_square(board, "h1", WHITE))
+    make_castle(board, WHITE, "short")
     print(board_to_string(board))
 

@@ -3,7 +3,7 @@ import copy
 from board import create_empty_board, initial_position, BOARD_SIZE
 from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn, get_possible_moves, make_move, cancel_move, takeback
 from piece import BLACK, WHITE
-from rules import pawn_promotion
+from rules import pawn_promotion, make_castle
 
 class TestMove(unittest.TestCase):
     def setUp(self):
@@ -381,3 +381,27 @@ class TestMove(unittest.TestCase):
         history.append((start, end, old_end, pawn))
         takeback(self.board, history[0])
         self.assertEqual(self.board, copy_board)
+
+    def test_takeback_castle(self):
+        """Vérifie que lors de l'annulation d'un roque la tour et le roi sont revenus sur leurs cases"""
+        self.board[7][6]="R"
+        self.board[7][5]="T"
+        history=[("e1", "g1", ".", None)]
+        takeback(self.board, history[0])
+        self.assertEqual(self.board[7][4], "R")
+        self.assertEqual(self.board[7][5], ".")
+        self.assertEqual(self.board[7][6], ".")
+        self.assertEqual(self.board[7][7], "T")
+
+    def test_takeback_rook_two_squares(self):
+        """Vérifie qu'une tour qui a bougé de 2 colonnes (a1->c1) n'est pas considéré comme un roque"""
+        self.board[7][2]="T"
+        history=[("a1", "c1", ".", None)]
+        takeback(self.board, history[0])
+        self.assertEqual(self.board[7][0], "T")
+        self.assertEqual(self.board[7][2], ".")
+        self.assertEqual(self.board[7][3], ".")
+
+
+
+
