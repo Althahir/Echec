@@ -158,6 +158,6 @@ if __name__=="__main__":
     # print(is_checkmate(board, BLACK))
     # print(pawn_promotion(board, "e8", "D"))
     # print(is_attacked_square(board, "h1", WHITE))
-    make_castle(board, WHITE, "short")
-    print(board_to_string(board))
+    # make_castle(board, WHITE, "short")
+
 

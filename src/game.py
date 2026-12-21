@@ -78,36 +78,26 @@ def game(board: list[list[str]]):
                             print(board_to_string(board))                                               #on réaffiche le plateau de jeu
                             print("Les 2 derniers coups ont étés annulés")                              #on affiche un message de confirmation d'annulation
                             continue                                                                    #on redemarre la boucle pour demandé au joueur un nouveau mouvement
-                    if start=="pr":                                                                     #si le joueur a taper 'pr' (demande de petit roque)
-                         side="short"                                                                   #on créé une variable contenant 'petit' (pour petit roque)
-                         if can_castle(board, history, color, side):                                    #si le petit roque est possible
-                            make_castle(board, color, side)                                             #on met le petit roque en place
-                            history.append((dict_cast[side]["king_start"],                              #on enregistre dans l'historique le petit roque (manuellement car cas particulier - case de depart du roi)
+                    if start=="pr" or start=="gr":                                                      #si le joueur a taper 'pr' (demande de petit roque) ou 'gr' (grand roque)
+                        if start=='pr':                                                                 #si le petit roque est demandé
+                            side="short"                                                                #on créé une variable contenant 'petit' en anglais (pour petit roque)
+                            french_side="petit"                                                         #on créé une variable contenant 'petit' en francais pour le message à afficher
+                        else:                                                                           #sinon, si le grand roque est demandé
+                            side="long"                                                                 #on créé une variable contenant 'grand' en anglais (pour grand roque)
+                            french_side="grand"                                                         #on créé une variable contenant 'grand' en français pour le message a afficher
+                        if can_castle(board, history, color, side):                                     #si le roque est possible
+                            make_castle(board, color, side)                                             #on met le roque en place
+                            history.append((dict_cast[side]["king_start"],                              #on enregistre dans l'historique le roque (manuellement car cas particulier - case de depart du roi)
                                             dict_cast[side]["king_end"],                                #case d'arrivée du roi
                                             ".",                                                        #la case d'arrivée du roi etait forcement vide ("." puisque le petit roque etait possible)
                                             None))                                                      #aucune promotion                                                             
                             castled=True                                                                #on met le drapeau du roque sur True
                             is_valid_start=True                                                         #on considere que la saisie de case d'entrée du joueur est valide (pour ne pas lui redemander de jouer)
                             is_valid_end=True                                                           #on considere que la saisie de case d'arrivée est valide (pour ne pas lui redemander de jouer)
-                            continue                                                                    #on sort de la boucle
-                         else:                                                                          #si le petit roque n'est pas possible
-                             print(f"\nJoueur {color_text} : "                                          #on indique au joueur avec un message 
-                                   "Vous ne pouvez pas faire de petit roque.\n")                        #'petit roque impossible'
-                    if start=="gr":                                                                     #si le joueur tape 'gr' (demande de grand roque)
-                        side="long"                                                                     #on créé une variable contenant 'grand' (pour grand roque)
-                        if can_castle(board, history, color, side):                                     #si le grand roque est possible
-                            make_castle(board, color, side)                                             #on met en place le grand roque
-                            history.append((dict_cast[side]["king_start"],                              #on ajoute dans l'historique les données (manuellement car cas exceptionnel - case de départ du roi)
-                                            dict_cast[side]["king_end"],                                #case d'arrivée du roi
-                                            ".",                                                        #on saisie le contenu de la case d'arrivée du roi avant traitement(qui etait forcement vide puisque grand roque possible)
-                                            None))                                                      #aucune promotion   
-                            castled=True                                                                #on met le drapeau du roque sur True
-                            is_valid_start=True                                                         #on considere la case d'entrée demander par le joueur comme valide (pour ne pas lui redemander de jouer)
-                            is_valid_end=True                                                           #on considere la case d'arrivée du joueur comme valide (pour ne pas lui redemander de jouer)
-                            continue                                                                    #on sort de la boucle
-                        else:                                                                           #sinon, si le grand roque n'est pas possible
-                            print(f"\nJoueur {color_text} : "                                           #on indique par un message au joueur
-                            "Vous ne pouvez pas faire de grand roque.\n")                               #'grand roque impossible'
+                        else:                                                                           #si le roque n'est pas possible
+                            print(f"\nJoueur {color_text} : "                                           #on indique au joueur avec un message 
+                                f"Vous ne pouvez pas faire de {french_side} roque.\n")                  #petit ou grand roque impossible
+                        continue                                                                        #on sort de la boucle
                     if valid_write(start):                                                              #si la saisie de la case de depart de l'utilisateur est valide (au format case)
                         indices_start=square_to_indices(start)                                          #on récupere l'emplacement de la pièce sur le plateau
                         if board[indices_start[0]][indices_start[1]]==".":                              #si la case saisie est une case vide
