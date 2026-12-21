@@ -147,11 +147,38 @@ def make_castle(board: list[list[str]], color: str, side: str)->None:
     make_move(board, dictionnaire["king_start"], dictionnaire["king_end"])  #on deplace le roi sur sa case en fonction du roque choisi
     make_move(board, dictionnaire["rook_start"], dictionnaire["rook_end"])  #on deplace la tour sur sa case en fonction du roque choisi
 
+def get_en_passant(board: list[list[str]], history:list[tuple], square: str)->bool | str:
+    """
+    Reçoit un plateau, un historique et une case et renvoie False si la prise en passant n'est pas possible 
+    ou renvoie la case ou le pion qui prend doit être placé apres la prise si la prise en passant est possible
+    """
+    if history == []:                                           #si l'hitorique est vide
+        return False                                            #on retourne False
+    history_tuple=history[-1]                                   #on recupere le dernier tuple de l'historique
+    last_start=history_tuple[0]                                 #on recupere la derniere case de depart du dernier tuple
+    last_end=history_tuple[1]                                   #on recupere la derniere case d'arrivée du dernier tuple
+    square_start=square_to_indices(last_start)                  #on recherche les indices de la case de depart 
+    square_end=square_to_indices(last_end)                      #on recherche les indices de la case d'arrivée
+    indices_square=square_to_indices(square)                    #on recherche les indices de la case donnée a la fonction (case du pion qui joue)
+    if(board[square_end[0]][square_end[1]]).lower()!="p" :      #si la case d'arrivée recupérée dans le tuple de l'historique ne contient pas un pion
+        return False                                            #renvoie False (la prise en passant n'est possible a faire que si le pion qui vient de jouer a fait un pas de 2)
+    if abs(square_start[0]-square_end[0]) != 2:                 #si le pion qui vient de joué n'a pas fait un pas de 2
+        return False                                            #renvoie False (la prise en passant n'est possible que si le pion qui vient de joué a fait un pas de 2)
+    if (indices_square[0]!=square_end[0] or                     #si la ligne du pion qui demande et la ligne du pion qui vient de jouer sont differente
+    abs(indices_square[1]-square_end[1]) != 1 or                #ou que la colonne du pion qui demande et la colonne du pion qui vient de joué n'ont pas un ecart de 1 ou de -1
+    board[indices_square[0]][indices_square[1]].lower() != "p"):#ou que la piéce qui fait la demande n'est pas un pion
+        return False                                            #on renvoie False (la prise en passant n'est possible que si la piçce qui demande est un pion)
+    row=(square_start[0] + square_end[0])//2                    #on recherche la ligne ou devra se trouver le pion qui demande
+    col=square_end[1]                                           #on recherche la colonne ou devra se trouver le pion qui demande (meme colonne que le pion qui vient de joué)
+    square_return=indices_to_square(row, col)                   #on transforme ces 2 indices en case 
+    return square_return                                        #on retourne la case trouvée
+
 if __name__=="__main__":
-    # board=create_empty_board(BOARD_SIZE)
-    board=initial_position()
-    board[7][5]="."
-    board[7][6]="."
+    board=create_empty_board(BOARD_SIZE)
+    # board=initial_position()
+    board[3][4]="P"
+    board[3][3]="p"
+    print(board_to_string(board))
     # board[1][3]='P'
     # print(get_legal_moves(board, "e8"))
     # print(has_legal_moves(board, WHITE))
@@ -159,5 +186,5 @@ if __name__=="__main__":
     # print(pawn_promotion(board, "e8", "D"))
     # print(is_attacked_square(board, "h1", WHITE))
     # make_castle(board, WHITE, "short")
-
+    print(get_en_passant(board,[("e1", "e2","p","None"),("d7","d5","p","None")],"e5"))
 

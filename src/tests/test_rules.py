@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion, is_attacked_square, has_moved, can_castle, make_castle
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion, is_attacked_square, has_moved, can_castle, make_castle, get_en_passant
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -411,3 +411,59 @@ class TestRules(unittest.TestCase):
         self.assertEqual(board[7][0],".")
         self.assertEqual(board[7][2],"R")
         self.assertEqual(board[7][3],"T")
+
+    def test_get_en_passant_white(self):
+        """Vérifie que get_en_passant renvoie la bonne case quand un pion noir vient de faire un double pas"""
+        board=create_empty_board(BOARD_SIZE)
+        board[3][4]="P"
+        board[3][3]="p"
+        history=[("d7", "d5", ".", None)]
+        self.assertEqual(get_en_passant(board, history, "e5"), "d6")
+
+    def test_get_en_passant_black(self):
+        """Vérifie que get_en_passant renvoie la bonne case quand un pion blanc vient de faire un double pas"""
+        board=create_empty_board(BOARD_SIZE)
+        board[4][3]="p"
+        board[4][4]="P"
+        history=[("e2", "e4", ".", None)]
+        self.assertEqual(get_en_passant(board, history, "d4"), "e3")
+
+    def test_get_en_passant_history_empty(self):
+        """Vérifie que get_en_passant renvoie False si l'historique est vide"""
+        board=create_empty_board(BOARD_SIZE)
+        board[4][3]="p"
+        board[4][4]="P"
+        history=[]
+        self.assertFalse(get_en_passant(board, history, "d4"))   
+
+    def test_get_en_passant_last_simple(self):
+        """Vérifie que get_en_passant renvoie False si le dernier coup joué est un pas simple"""
+        board=create_empty_board(BOARD_SIZE)
+        board[4][3]="p"
+        board[4][4]="P"
+        history=[("e3", "e4", ".", None)]
+        self.assertFalse(get_en_passant(board, history, "d4"))     
+
+    def test_get_en_passant_rook_last_game(self):
+        """Vérifie que get_en_passant renvoie False si le dernier coup joué est une tour"""
+        board=create_empty_board(BOARD_SIZE)
+        board[4][3]="p"
+        board[4][4]="T"
+        history=[("e2", "e4", ".", None)]
+        self.assertFalse(get_en_passant(board, history, "d4"))
+
+    def test_get_en_passant_far(self):
+        """Vérifie que get_en_passant renvoie False si le dernier coup joué est un pion mais que plus d'une colonne le separe au pion qui joue"""
+        board=create_empty_board(BOARD_SIZE)
+        board[3][0]="p"
+        board[3][4]="P"
+        history=[("a7", "a5", ".", None)]
+        self.assertFalse(get_en_passant(board, history, "e5"))
+
+    def test_get_en_passant_rook(self):
+        """Vérifie que get_en_passant renvoie False dans le cas ou la pièce qui joue est une tour"""
+        board=create_empty_board(BOARD_SIZE)
+        board[4][3]="t"
+        board[4][4]="P"
+        history=[("e2", "e4", ".", None)]
+        self.assertFalse(get_en_passant(board, history, "d4"))
