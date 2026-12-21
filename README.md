@@ -169,6 +169,7 @@ CASTLING : dictionnaire qui contient les informations nécessaires a connaitre p
 | `can_castle(board, history, color, side)`|`True` si le roque demandé est permis |
 | `make_castle(board, color, side)`| déplace le roi et la tour sur les cases correspondantes au roque demandé |
 | `get_en_passant(board, history, square)` | renvoie la case ou doit se trouver le pion qui prend en passant ou False si la prise en passant n'est pas possible |
+| `make_en_passant(board, pawn_start, pawn_end, history)` | déplace le pion qui prend en passant sur la case du pion qui est pris et renvoie le pion pris |
 
 ### game.py et main.py
 
@@ -190,14 +191,14 @@ cd src
 python -m unittest discover -s tests
 ```
 
-**134 tests**, tous au vert :
+**140 tests**, tous au vert :
 
 | Fichier | Tests | Ce qui est testé |
 |---|---|---|
 | `test_board.py` | 7 | plateau vide, position initiale, affichage, conversions de coordonnées, bords du plateau |
 | `test_piece.py` | 2 | couleur d'une pièce, pièces ennemies |
 | `test_move.py` | 47 | déplacements des 6 pièces (plateau vide, obstacle ami, obstacle ennemi, bords), aiguillage `get_possible_moves`, jouer et annuler un coup |
-| `test_rules.py` | 67 | recherche du roi, échec, case attaquée, coups légaux, coup valide, mat, pat, promotion, verification historique, roque, prise en passant |
+| `test_rules.py` | 73 | recherche du roi, échec, case attaquée, coups légaux, coup valide, mat, pat, promotion, verification historique, roque, prise en passant |
 | `test_game.py` | 11 | validation des saisies (`valid_write`) |
 
 Les tests utilisent de petites positions préparées à la main sur un plateau vide, pour vérifier une seule règle à la fois.

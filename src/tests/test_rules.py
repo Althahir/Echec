@@ -2,7 +2,7 @@ import unittest
 import copy
 from board import initial_position, BOARD_SIZE, create_empty_board
 from piece import BLACK, WHITE
-from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion, is_attacked_square, has_moved, can_castle, make_castle, get_en_passant
+from rules import find_king, is_attacked_king, get_legal_moves, is_valid_move, has_legal_moves, is_checkmate, is_stalemate, is_valid_promotion, is_promotion, pawn_promotion, is_attacked_square, has_moved, can_castle, make_castle, get_en_passant, make_en_passant
 
 class TestRules(unittest.TestCase):
     def setUp(self):
@@ -467,3 +467,51 @@ class TestRules(unittest.TestCase):
         board[4][4]="P"
         history=[("e2", "e4", ".", None)]
         self.assertFalse(get_en_passant(board, history, "d4"))
+
+    def test_make_en_passant_square_end(self):
+        """Vérifie que make_en_passant met bien le pion qui prend sur sa case d'arrivée"""
+        board=create_empty_board(BOARD_SIZE)
+        board[3][4]="P"
+        board[3][3]="p"
+        make_en_passant(board,"e5","d6",[("d7","d5",".",None)])
+        self.assertEqual(board[2][3], "P")
+
+    def test_make_en_passant_square_start(self):
+        """Vérifie que make_en_passant vide bien la case de départ du pion qui joue"""
+        board=create_empty_board(BOARD_SIZE)
+        board[3][4]="P"
+        board[3][3]="p"
+        make_en_passant(board,"e5","d6",[("d7","d5",".",None)])
+        self.assertEqual(board[3][4], ".")
+
+    def test_make_en_passant_square_taken_square_with_white(self):
+        """Vérifie que make_en_passant vide bien la case du pion qui est pris lorsqu'un pion blanc prend"""
+        board=create_empty_board(BOARD_SIZE)
+        board[3][4]="P"
+        board[3][3]="p"
+        make_en_passant(board,"e5","d6",[("d7","d5",".",None)])
+        self.assertEqual(board[3][3], ".")
+
+    def test_make_en_passant_square_taken_square_with_black(self):
+        """Vérifie que make_en_passant vide bien la case du pion qui est pris lorsqu'un pion noir prend"""
+        board=create_empty_board(BOARD_SIZE)
+        board[4][4]="P"
+        board[4][3]="p"
+        make_en_passant(board,"d4","e3",[("e2","e4",".",None)])
+        self.assertEqual(board[4][4], ".")
+
+    def test_make_en_passant_return_black_pawn(self):
+        """Vérifie que make_en_passant renvoie bien le pion pris ("p" pour un pion noir)"""
+        board=create_empty_board(BOARD_SIZE)
+        board[3][4]="P"
+        board[3][3]="p"
+        pawn=make_en_passant(board,"e5","d6",[("d7","d5",".",None)])
+        self.assertEqual(pawn, "p")
+
+    def test_make_en_passant_return_white_pawn(self):
+        """Vérifie que make_en_passant renvoie bien le pion pris ("P" pour un pion blanc)"""
+        board=create_empty_board(BOARD_SIZE)
+        board[4][4]="P"
+        board[4][3]="p"
+        pawn=make_en_passant(board,"d4","e3",[("e2","e4",".",None)])
+        self.assertEqual(pawn, "P")

@@ -173,6 +173,16 @@ def get_en_passant(board: list[list[str]], history:list[tuple], square: str)->bo
     square_return=indices_to_square(row, col)                   #on transforme ces 2 indices en case 
     return square_return                                        #on retourne la case trouvée
 
+def make_en_passant(board: list[list[str]], pawn_start:str, pawn_end: str, history: list)->str:
+    """Reçoit un plateau, la case de départ et d'arrivée du pion qui joue et l'historique de jeu et renvoie le pion capturé"""
+    history_tuple=history[-1]                                           #on récupere le dernier element de l'historique
+    pawn_taken=history_tuple[1]                                         #on recupere la case d'arrivée du pion qui vient de jouer
+    indices_pawn_taken=square_to_indices(pawn_taken)                    #on recherche l'indice de la case du pion qui viet de jouer
+    captured_pawn=board[indices_pawn_taken[0]][indices_pawn_taken[1]]   #on recupere le pion qui vient de jouer dans une variable ("p" si c'est un pion noir ou "P" si c'est un pion blanc)
+    make_move(board, pawn_start,pawn_end)                               #on deplace le pion qui joue de sa case de depart à sa case d'arrivée
+    board[indices_pawn_taken[0]][indices_pawn_taken[1]]="."             #on met la case du plateau qui contenait le pion qu'on a capturé vide
+    return captured_pawn                                                #on retourne le pion capturé
+    
 if __name__=="__main__":
     board=create_empty_board(BOARD_SIZE)
     # board=initial_position()
@@ -186,5 +196,5 @@ if __name__=="__main__":
     # print(pawn_promotion(board, "e8", "D"))
     # print(is_attacked_square(board, "h1", WHITE))
     # make_castle(board, WHITE, "short")
-    print(get_en_passant(board,[("e1", "e2","p","None"),("d7","d5","p","None")],"e5"))
-
+    print(make_en_passant(board,"e5","d6",[("d7","d5","p","None")]))
+    print(board_to_string(board))
