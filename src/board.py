@@ -42,6 +42,7 @@ def board_to_string(board: list[list[str]])->str:
     avec le numéro des rangées à gauche et les lettres des colonnes en bas.
     """
     lines=[]                                    #creation de la liste "ligne" vide
+    letters=[]                                  #on prepare une liste qui contiendra les lettres du plateau
     number=BOARD_SIZE                           #compteur crée a partir de la variable BOARD_SIZE qui est le numero de la rangée
     for row in board:                           #Pour chaque ligne du plateau
         symbol=[]                               #On prepare une liste symbol vide
@@ -50,7 +51,10 @@ def board_to_string(board: list[list[str]])->str:
         text=" ".join(symbol)                   #on crée une variable 'text' qui sera le texte affiché
         lines.append(f"{number} {text}")        #on ajoute a la liste 'lines' le numero de ligne puis le texte
         number-=1                               #on enleve 1 au compteur pour la rangée suivante
-    lines.append("  a b c d e f g h")           #on ajoute les lettres de colonne en bas du plateau
+    for l in range(BOARD_SIZE):                 #pour chaque colonne du plateau
+        letters.append(chr(97+l))               #on ajoute a la liste de lettre la lettre qui, dans l'alphabet, correspond a l'emplacement du numero de colonne
+    text_letter=" ".join(letters)               #on ajoute cette lettre dans une variable 'text_letter'
+    lines.append(f"  {text_letter}")            #on ajoute une ligne qui contient toutes les lettres de 'text_letters'
     return "\n".join(lines)                     #on retourne chaque ligne du plateau en inserant un retour a la ligne entre chaque
 
 def square_to_indices(square: str)->tuple[int, int]:
