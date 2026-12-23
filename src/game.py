@@ -174,6 +174,7 @@ def game(board: list[list[str]]):
                 end_game=True                                                                           #on met la variable de fin de partie sur True pour arreter le jeu
                 break                                                                                   #on sort de la boucle
 
-if __name__ == "__main__":                                         
+if __name__ == "__main__":
+    # essais manuels faits au fur et à mesure du développement                                        
     board=initial_position()                                    
     game(board)  

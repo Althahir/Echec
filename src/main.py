@@ -1,9 +1,9 @@
+"""Point d'entrée du jeu d'échecs : lance les parties et propose de rejouer."""
 from game import game
 from board import initial_position
 
 
 if __name__ == "__main__":
-    """Point d'entrée du jeu d'échecs : lance les parties et propose de rejouer."""
     play="o"                                                        #on créé une variable 'play' initialisée sur "o" qui permet de lancer la partie
     while play=="o":                                                #tant que 'play' est égale a 'o'
         board=initial_position()                                    #on initie le plateau de départ dans la variable 'board'

@@ -190,6 +190,7 @@ def make_en_passant(board: list[list[str]], pawn_start:str, pawn_end: str, histo
     return captured_pawn                                                #on retourne le pion capturé
     
 if __name__=="__main__":
+    # essais manuels faits au fur et à mesure du développement
     board=create_empty_board(BOARD_SIZE)
     # board=initial_position()
     board[3][4]="P"

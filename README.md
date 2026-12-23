@@ -192,14 +192,14 @@ cd src
 python -m unittest discover -s tests
 ```
 
-**141 tests**, tous au vert :
+**143 tests**, tous au vert :
 
 | Fichier | Tests | Ce qui est testé |
 |---|---|---|
 | `test_board.py` | 7 | plateau vide, position initiale, affichage, conversions de coordonnées, bords du plateau |
 | `test_piece.py` | 2 | couleur d'une pièce, pièces ennemies |
-| `test_move.py` | 48 | déplacements des 6 pièces (plateau vide, obstacle ami, obstacle ennemi, bords), aiguillage `get_possible_moves`, jouer et annuler un coup, jouer une prise en passant et l'annuler |
-| `test_rules.py` | 73 | recherche du roi, échec, case attaquée, coups légaux, coup valide, mat, pat, promotion, verification historique, roque, prise en passant |
+| `test_move.py` | 49 | déplacements des 6 pièces (plateau vide, obstacle ami, obstacle ennemi, bords), aiguillage `get_possible_moves`, jouer et annuler un coup, jouer une prise en passant et l'annuler |
+| `test_rules.py` | 74 | recherche du roi, échec, case attaquée, coups légaux, coup valide, mat, pat, promotion, verification historique, roque, prise en passant |
 | `test_game.py` | 11 | validation des saisies (`valid_write`) |
 
 Les tests utilisent de petites positions préparées à la main sur un plateau vide, pour vérifier une seule règle à la fois.

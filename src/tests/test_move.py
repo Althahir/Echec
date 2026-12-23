@@ -413,6 +413,16 @@ class TestMove(unittest.TestCase):
         takeback(board, ("e5", "d6", ".", None))
         self.assertEqual(board, copy_board)
 
+    def test_takeback_bishop(self):
+        """Vérifie que takeback ne considere pas le fou comme un pion"""
+        board=create_empty_board(BOARD_SIZE)
+        board[6][3]="P"
+        board[6][4]="f"
+        copy_board=copy.deepcopy(board)
+        make_move(board, "e2", "d3")
+        takeback(board, ("e2", "d3", ".", None))
+        self.assertEqual(board, copy_board)
+
 
 
 

@@ -174,7 +174,7 @@ def takeback(board: list[list[str]], move:tuple)->None:
     if (abs(indices_end[0]-indices_start[0])==1 and                         #si l'indice de ligne de fin est séparé d'une ligne par rapport a la ligne de départ (prise en passant)
         abs(indices_end[1]-indices_start[1])==1 and                         #et que l'indice de colonne est séparé d'une colonne par rapport a la colonne de départ (prise en passant)
         old_end == "."):                                                    #et que le old_end passé en parametre de la fonction est une case vide (prise en passant)
-        if piece.lower()=="p":                                              #si la variable 'piece' est un pion
+        if piece.lower()=="p":                                              #si la variable 'piece' est un pion (pour que le fou qui se deplace comme une prise en passant ne soit pas considéré comme une prise en passant)
             if piece=="p":                                                  #si la variable 'piece' est un pion noir
                 board[indices_start[0]][indices_end[1]]="P"                 #alors on place un pion blanc dans la case qui est a l'indice de ligne de start et a l'indice de colonne de end
             else:                                                           #sinon (si la variable 'piece' est un pion blanc)

@@ -23,4 +23,5 @@ def is_enemy(piece_a: str,piece_b: str)->bool:
 
 
 if __name__=="__main__":
+    # essais manuels faits au fur et à mesure du développement
     print(get_color("T"))

@@ -71,6 +71,7 @@ def is_on_board(row: int,col: int)->bool:
 
 
 if __name__=="__main__":
+    # essais manuels faits au fur et à mesure du développement
     board=create_empty_board(BOARD_SIZE)
     # print(square_to_indices("f4"))
     board[4][3]="T"
