@@ -1,6 +1,6 @@
 from board import initial_position, board_to_string, square_to_indices, is_on_board
 from move import make_move, takeback, CASTLING
-from rules import is_valid_move, get_legal_moves, is_checkmate, is_stalemate, pawn_promotion, is_promotion, is_valid_promotion, is_attacked_king, can_castle, make_castle
+from rules import is_valid_move, get_legal_moves, is_checkmate, is_stalemate, pawn_promotion, is_promotion, is_valid_promotion, is_attacked_king, can_castle, make_castle, get_en_passant, make_en_passant
 from piece import get_color, WHITE, BLACK
 import os
 
@@ -36,6 +36,7 @@ def game(board: list[list[str]]):
     promotion=""                                                                                        #on prépare une variable promotion qui servira en cas de promotion d'un pion
     history=[]                                                                                          #on prepare une liste qui recevra l'historique des coups joués (tuple (start, end, old_end, pawn)
     pawn=None                                                                                           #on prepare une variable pawn qui recevra un pion lors de promotion (None=aucune promotion)
+    passant=None                                                                                        #on prepare une variable passant qui definira s'il s'agit d'une prise en passant
     clear_console()                                                                                     #on nettoie l'invite de commande avant le demarrage
     print(board_to_string(board))                                                                       #on imprime le plateau sur l'invite de commande
     while end_game==False:                                                                              #tant que le booléén de fin de partie est sur False
@@ -99,16 +100,18 @@ def game(board: list[list[str]]):
                                 f"Vous ne pouvez pas faire de {french_side} roque.\n")                  #petit ou grand roque impossible
                         continue                                                                        #on sort de la boucle
                     if valid_write(start):                                                              #si la saisie de la case de depart de l'utilisateur est valide (au format case)
+                        passant=get_en_passant(board, history, start)                                   #on cherche a savoir s'il peut faire une prise en passant
                         indices_start=square_to_indices(start)                                          #on récupere l'emplacement de la pièce sur le plateau
                         if board[indices_start[0]][indices_start[1]]==".":                              #si la case saisie est une case vide
                             print(f"Joueur {color_text} : Cette case est vide.")                        #si le joueur choisi une case vide, on lui indique une erreur
                             continue                                                                    #on recommence la boucle
                         if get_color(board[indices_start[0]][indices_start[1]])!=color:                 #si la pièce n'est pas de la couleur du joueur
                             print(f"Joueur {color_text} : Cette pièce est à votre adversaire.")         #on lui indique que la case saisie n'est pas valide (pièce adverse)
-                        elif not get_legal_moves(board, start):                                         #si la pièce saisie n'a aucune destination possible
+                        elif not get_legal_moves(board, start) and not passant:                         #si la pièce saisie n'a aucune destination possible
                             print(f"Joueur {color_text} : Cette pièce ne peut être mise nulle part.")   #on indique au joueur que cette pièce ne peut être mise nulle part
                         else:                                                                           #sinon 
                             is_valid_start=True                                                         #on met la variable de validité de la saisie sur True pour sortir de la boucle
+            
 
                 while is_valid_end==False:                                                              #tant que la case de destination saisie par le joueur n'est pas valide
                     end=str(input(f"Joueur {color_text} : Où voulez-vous la mettre ?\n"                 #on demande au joueur de saisir une case de destination
@@ -121,13 +124,17 @@ def game(board: list[list[str]]):
                         indices_end=square_to_indices(end)                                              #on recupere l'emplacement de la case de destination saisie par le joueur
                         if get_color(board[indices_end[0]][indices_end[1]])==color:                     #si la case de destination saisie par le joueur a déjà une pièce de sa couleur
                             print(f"Joueur {color_text} : Cette case contient déjà une de vos pièces.") #on indique au joueur que sa case de destination est invalide
-                        elif not is_valid_move(board, start, end, color):                               #si la case de destination saisie par le joueur n'est pas accessible par sa pièce
+                        elif not is_valid_move(board, start, end, color) and end != passant:            #si la case de destination saisie par le joueur n'est pas accessible par sa pièce et qu'il ne peut pas faire de prise en passant
                             print(f"Joueur {color_text} : Cette pièce ne peut pas être sur cette case.")#on indique au joueur que cette case n'est pas accessible par la pièce choisie
                         else:                                                                           #sinon
                             is_valid_end=True                                                           #on met la variable de validité de la saisie sur True pour sortir de la boucle
                 
             if not castled:                                                                             #si aucun roque n'a eu lieu sur ce coup
-                old_end=make_move(board, start, end)                                                    #on execute le deplacement en gardant l'ancien contenu de le case de destination          
+                if end == passant:                                                                      #et que la case de fin choisie permet de faire une prise en passant
+                    make_en_passant(board, start, end, history)                                         #on fait la prise en passant
+                    old_end="."                                                                         #on renseigne manuellement que old_end sera une case vide
+                else:                                                                                   #sinon (si la case de fin ne permet pas de faire de prise en passant)
+                    old_end=make_move(board, start, end)                                                #on execute le deplacement en gardant l'ancien contenu de le case de destination          
                 if is_promotion(board, end):                                                            #si le coup joué a permis à un pion d'être promu
                     while not is_valid_promotion(promotion):                                            #tant que la saisie de la pièce voulue en promotion n'est pas valide
                         promotion=input(f"\nJoueur {color_text} : Votre pion doit être promu!!\n"       #on indique au joueur que son pion doit avoir une promotion

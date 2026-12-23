@@ -170,8 +170,18 @@ def takeback(board: list[list[str]], move:tuple)->None:
     if pawn is not None:                                                    #s'il y a eu la promotion d'un pion (None = aucune promotion)
         board[indices_end[0]][indices_end[1]]=pawn                          #on remet sur la case de fin du plateau le pion qui existait avant promotion
     cancel_move(board, start, end, old_end)                                 #raméne la pièce sur la case de départ et remet sur la case d'arrivée ce qu'il y avait avant le coup joué (y compris une pièce prise)
+    piece=board[indices_start[0]][indices_start[1]]                         #on prépare une variable qui prend la pièce de départ (utile dans le cas de la prise en passant)
+    if (abs(indices_end[0]-indices_start[0])==1 and                         #si l'indice de ligne de fin est séparé d'une ligne par rapport a la ligne de départ (prise en passant)
+        abs(indices_end[1]-indices_start[1])==1 and                         #et que l'indice de colonne est séparé d'une colonne par rapport a la colonne de départ (prise en passant)
+        old_end == "."):                                                    #et que le old_end passé en parametre de la fonction est une case vide (prise en passant)
+        if piece.lower()=="p":                                              #si la variable 'piece' est un pion
+            if piece=="p":                                                  #si la variable 'piece' est un pion noir
+                board[indices_start[0]][indices_end[1]]="P"                 #alors on place un pion blanc dans la case qui est a l'indice de ligne de start et a l'indice de colonne de end
+            else:                                                           #sinon (si la variable 'piece' est un pion blanc)
+                board[indices_start[0]][indices_end[1]]="p"                 #alors on place un pion noir dans la case qui est a l'indice de ligne de start et a l'indice de colonne de end
+
     if board[indices_start[0]][indices_start[1]].lower()=="r":              #si la case de depart contient un roi (noir ou blanc)
-        color=get_color(board[indices_start[0]][indices_start[1]])          #on recupere la couleur de ce roi
+        color=get_color(piece)                                              #on recupere la couleur de ce roi
         if indices_end[1] == indices_start[1] + 2:                          #si la colonne de la case de fin est egale a la colonne de la case de debut + 2 
             side="short"                                                    #on enregistre que le roque demandé est un petit
             castle=True                                                     #on met le drapeau roque sur True

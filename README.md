@@ -11,7 +11,7 @@ Le programme est écrit **sans POO** (uniquement des fonctions) et **sans biblio
 ## Prérequis
 
 - **Python 3.10 minimum**, car le programme utilise `match / case` dans `get_possible_moves`. Il a été développé et testé avec Python 3.13.
-- Aucune installation supplémentaire : seuls les modules standards `os` et `unittest` sont utilisés.
+- Aucune installation supplémentaire : seuls les modules standards `os`, `copy` et `unittest` sont utilisés.
 
 ## Lancer le jeu
 
@@ -66,6 +66,7 @@ Le programme ne plante pas sur une mauvaise saisie : il explique l'erreur et red
 - Prises : une pièce ne peut pas prendre une pièce de sa couleur, et les pièces qui glissent (tour, fou, dame) s'arrêtent sur la première pièce rencontrée.
 - Interdiction de jouer une pièce de l'adversaire.
 - Roque : ne peut être executé que lorsque le roi et la tour concernés n'ont jamais bougés, cases vides entre eux, roi pas en echec et cases traversées pas attaquées
+- Prise en passant : ne peut être executée que lorsque le dernier coup joué par l'adversaire est un pion qui fait un pas de 2 et que le pion du joueur en cours est a coté du pion de l'adversaire
 - **Interdiction de laisser son roi en échec**, y compris en déplaçant une pièce qui le protège.
 - Détection de l'échec, de l'**échec et mat** et du **pat** (partie nulle).
 - **Promotion** du pion (au choix : Dame, Tour, Fou, Cavalier).
@@ -85,7 +86,7 @@ Echec/
     ├── board.py      plateau : création, position initiale, affichage, coordonnées
     ├── piece.py      couleur d'une pièce, pièces ennemies
     ├── move.py       déplacements de chaque pièce, jouer et annuler un coup
-    ├── rules.py      règles : échec, coups légaux, mat, pat, promotion
+    ├── rules.py      règles : échec, coups légaux, mat, pat, promotion, roque et prise en passant
     └── tests/
         ├── test_board.py
         ├── test_piece.py
@@ -146,7 +147,7 @@ Les fichiers sont séparés par rôle. `board`, `piece`, `move` et `rules` ne fo
 | `get_possible_moves(board, square)` | appelle la bonne fonction selon la pièce de la case |
 | `make_move(board, start, end)` | joue le coup et renvoie l'ancien contenu de la case d'arrivée |
 | `cancel_move(board, start, end, cancel)` | annule un coup joué avec `make_move` |
-| `takeback(board, move)` | annule un coup de l'historique, promotion et roque compris |
+| `takeback(board, move)` | annule un coup de l'historique, promotion, roque et prise en passant compris |
 
 CASTLING : dictionnaire qui contient les informations nécessaires a connaitre pour executer un petit ou grand roque.
 
@@ -169,7 +170,7 @@ CASTLING : dictionnaire qui contient les informations nécessaires a connaitre p
 | `can_castle(board, history, color, side)`|`True` si le roque demandé est permis |
 | `make_castle(board, color, side)`| déplace le roi et la tour sur les cases correspondantes au roque demandé |
 | `get_en_passant(board, history, square)` | renvoie la case ou doit se trouver le pion qui prend en passant ou False si la prise en passant n'est pas possible |
-| `make_en_passant(board, pawn_start, pawn_end, history)` | déplace le pion qui prend en passant sur la case du pion qui est pris et renvoie le pion pris |
+| `make_en_passant(board, pawn_start, pawn_end, history)` | déplace le pion qui prend en passant sur la case derriere le pion qui est pris et renvoie le pion pris |
 
 ### game.py et main.py
 
@@ -191,13 +192,13 @@ cd src
 python -m unittest discover -s tests
 ```
 
-**140 tests**, tous au vert :
+**141 tests**, tous au vert :
 
 | Fichier | Tests | Ce qui est testé |
 |---|---|---|
 | `test_board.py` | 7 | plateau vide, position initiale, affichage, conversions de coordonnées, bords du plateau |
 | `test_piece.py` | 2 | couleur d'une pièce, pièces ennemies |
-| `test_move.py` | 47 | déplacements des 6 pièces (plateau vide, obstacle ami, obstacle ennemi, bords), aiguillage `get_possible_moves`, jouer et annuler un coup |
+| `test_move.py` | 48 | déplacements des 6 pièces (plateau vide, obstacle ami, obstacle ennemi, bords), aiguillage `get_possible_moves`, jouer et annuler un coup, jouer une prise en passant et l'annuler |
 | `test_rules.py` | 73 | recherche du roi, échec, case attaquée, coups légaux, coup valide, mat, pat, promotion, verification historique, roque, prise en passant |
 | `test_game.py` | 11 | validation des saisies (`valid_write`) |
 
@@ -207,6 +208,5 @@ Les tests utilisent de petites positions préparées à la main sur un plateau v
 
 ## Limites connues
 
-- **prise en passant** : vérification faite mais pas encore implémenté.
 - **Affichage** : dans certains terminaux Windows, le pion noir ♟ s'affiche en emoji coloré au lieu d'un symbole simple. Les autres pièces s'affichent normalement.
 - L'annulation n'est proposée qu'à partir de 2 coups joués (voir plus haut pourquoi elle annule 2 coups).

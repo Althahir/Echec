@@ -3,7 +3,7 @@ import copy
 from board import create_empty_board, initial_position, BOARD_SIZE
 from move import move_rook, move_bishop, move_queen, move_king, move_knight, move_pawn, get_possible_moves, make_move, cancel_move, takeback
 from piece import BLACK, WHITE
-from rules import pawn_promotion, make_castle
+from rules import pawn_promotion, make_castle, make_en_passant
 
 class TestMove(unittest.TestCase):
     def setUp(self):
@@ -401,6 +401,17 @@ class TestMove(unittest.TestCase):
         self.assertEqual(self.board[7][0], "T")
         self.assertEqual(self.board[7][2], ".")
         self.assertEqual(self.board[7][3], ".")
+
+    def test_takeback_make_en_passant(self):
+        """Vérifie que l'annulation d'une prise en passant remet bien le pion sur sa case comme prevu"""
+        history=[("d7", "d5", ".", None)]
+        board=create_empty_board(BOARD_SIZE)
+        board[3][4]="P"
+        board[3][3]="p"
+        copy_board=copy.deepcopy(board)
+        make_en_passant(board, "e5", "d6", history)
+        takeback(board, ("e5", "d6", ".", None))
+        self.assertEqual(board, copy_board)
 
 
 
