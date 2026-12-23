@@ -1,6 +1,6 @@
 from piece import get_color, is_enemy, WHITE, BLACK
 from board import initial_position, indices_to_square, square_to_indices, create_empty_board, board_to_string, BOARD_SIZE
-from move import get_possible_moves, make_move, cancel_move, CASTLING
+from move import get_possible_moves, make_move, cancel_move, takeback, CASTLING
 def find_king(board: list[list[str]], color: str)->str | None:
     """Reçoit un plateau et une couleur et renvoie l'emplacement du roi de cette couleur (renvoie None si aucun roi de cette couleur sur le plateau)"""
     for col in range (BOARD_SIZE):                              #pour chaque colonne du plateau
@@ -171,7 +171,13 @@ def get_en_passant(board: list[list[str]], history:list[tuple], square: str)->bo
     row=(square_start[0] + square_end[0])//2                    #on recherche la ligne ou devra se trouver le pion qui demande
     col=square_end[1]                                           #on recherche la colonne ou devra se trouver le pion qui demande (meme colonne que le pion qui vient de joué)
     square_return=indices_to_square(row, col)                   #on transforme ces 2 indices en case 
-    return square_return                                        #on retourne la case trouvée
+    color=get_color(board[indices_square[0]][indices_square[1]])#on recupere la couleur du pion qui joue
+    make_en_passant(board, square, square_return, history)      #on teste de faire une prise en passant
+    is_check=is_attacked_king(board, color)                     #on verifie si le roi de la couleur qui joue est en echec (auquel cas la prise en passant est interdite)
+    takeback(board,(square, square_return, ".", None))          #on annule la prise en passant qu'on vient de faire
+    if is_check:                                                #si le roi etait en echec lors du test de la prise en passant
+        return False                                            #on retourne False
+    return square_return                                        #sinon on retourne la case trouvée
 
 def make_en_passant(board: list[list[str]], pawn_start:str, pawn_end: str, history: list)->str:
     """Reçoit un plateau, la case de départ et d'arrivée du pion qui joue et l'historique de jeu et renvoie le pion capturé"""

@@ -515,3 +515,13 @@ class TestRules(unittest.TestCase):
         board[4][3]="p"
         pawn=make_en_passant(board,"d4","e3",[("e2","e4",".",None)])
         self.assertEqual(pawn, "P")
+
+    def test_get_en_passant_in_check(self):
+        """Vérifie que get_en_passant renvoie False si la prise en passant met le joueur en echec"""
+        board=create_empty_board(BOARD_SIZE)
+        board[3][4]="P"
+        board[3][3]="p"
+        board[3][5]="R"
+        board[3][2]="t"
+        history=[("d7", "d5", ".", None)]
+        self.assertFalse(get_en_passant(board, history, "e5"))
